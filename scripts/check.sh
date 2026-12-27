@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Runs every check. Needs the tools from setup-linux.sh and a running Docker.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:$PATH"
+
+docker info >/dev/null 2>&1 || { echo "Docker is not running"; exit 1; }
+
+echo "== host, shared crate and guest (the guest is built in Docker)"
+cargo fmt --all --check
+cargo fmt --manifest-path methods/guest/Cargo.toml --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+
+echo "== Soroban contract"
+cd contracts
+cargo fmt --all --check
+cargo clippy --all-targets --locked -- -D warnings
+cargo test --locked
+cargo build --release --locked --target wasm32v1-none
+
+echo "All checks passed."
