@@ -68,7 +68,7 @@ cd ledgerVM
 
 **Milestone 2:** one real Groth16 proof of this guest (`RISC0_DEV_MODE=0`), made on x86_64 Linux, saved as a versioned file, and checked independently on the M1 Mac.
 
-- **Depends on:** the Mac, for the second check; the prover image (2.7 GB, removed from the laptop to save space); about 20 GB of free disk.
+- **Depends on:** the Mac, for the second check; the prover image (a 2.7 GB download); disk space. The Linux setup used here was removed to free the disk, so it has to be made again. The laptop has 21 GB free, so the builder image has to be removed before the prover image is downloaded, or more space freed.
 - **Risks:** memory. The tiny test proof used almost all of WSL's 7.6 GB, so a larger guest may need the limit raised in `.wslconfig`. Checking a proof on the Mac has not been tried.
 - **Effort:** about an hour on the laptop, mostly downloads and proving.
 
