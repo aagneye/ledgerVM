@@ -20,7 +20,9 @@ The host accepts a receipt only if all of these hold:
 
 ## Check the proof on another machine (no Docker, no proving)
 
-Works on macOS too. It builds the guest locally, so it also shows whether that machine gets the same image ID.
+Works on macOS too. It checks the proof against the image ID in `artifacts/proof.json`. It also builds the guest locally and says whether that machine gets the same image ID, which can differ without a Docker build.
+
+Needs Rust and `rzup` ([install](https://dev.risczero.com/api/zkvm/install)). Then, in this folder:
 
 ```bash
 rzup install rust

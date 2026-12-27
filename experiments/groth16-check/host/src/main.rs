@@ -26,7 +26,7 @@ fn sha256(bytes: &[u8]) -> Vec<u8> {
 
 /// The checks every receipt must pass. Returns the seal as a contract receives
 /// it: the 4-byte selector followed by the proof.
-fn check(receipt: &Receipt) -> Result<Vec<u8>> {
+fn check(receipt: &Receipt, image_id: Digest) -> Result<Vec<u8>> {
     let InnerReceipt::Groth16(groth16) = &receipt.inner else {
         bail!("not a Groth16 receipt");
     };
@@ -34,18 +34,18 @@ fn check(receipt: &Receipt) -> Result<Vec<u8>> {
     ensure!(selector != OLD_SELECTOR, "seal has the old, unsafe selector 0xe71e6620");
     ensure!(selector == SELECTOR, "unexpected selector 0x{}", hex::encode(selector));
 
-    receipt.verify(CHECK_ID).context("the proof does not verify")?;
+    receipt.verify(image_id).context("the proof does not verify")?;
     ensure!(receipt.journal.bytes == sha256(INPUT), "the journal is not the expected digest");
 
     // A check that cannot fail proves nothing, so break the receipt twice.
     let mut wrong_journal = receipt.clone();
     wrong_journal.journal.bytes[0] ^= 1;
-    ensure!(wrong_journal.verify(CHECK_ID).is_err(), "a changed journal was accepted");
+    ensure!(wrong_journal.verify(image_id).is_err(), "a changed journal was accepted");
     let mut wrong_seal = receipt.clone();
     if let InnerReceipt::Groth16(inner) = &mut wrong_seal.inner {
         inner.seal[0] ^= 1;
     }
-    ensure!(wrong_seal.verify(CHECK_ID).is_err(), "a changed seal was accepted");
+    ensure!(wrong_seal.verify(image_id).is_err(), "a changed seal was accepted");
 
     let mut seal = selector.to_vec();
     seal.extend_from_slice(&groth16.seal);
@@ -58,8 +58,8 @@ fn prove(dir: &Path) -> Result<()> {
     let proved = default_prover().prove_with_opts(env, CHECK_ELF, &ProverOpts::groth16())?;
     let seconds = started.elapsed().as_secs();
 
-    let seal = check(&proved.receipt)?;
     let image_id = Digest::from(CHECK_ID);
+    let seal = check(&proved.receipt, image_id)?;
     let journal = &proved.receipt.journal.bytes;
     let summary = serde_json::json!({
         "risc0_version": "3.2.0",
@@ -83,12 +83,25 @@ fn prove(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Checks a proof made elsewhere. Two separate questions: is it valid for the
+/// image ID written next to it, and does this machine build that same guest?
 fn verify(dir: &Path) -> Result<()> {
     let receipt: Receipt = serde_json::from_slice(&fs::read(dir.join("receipt.json"))?)?;
-    println!("local image ID: {}", hex::encode(Digest::from(CHECK_ID).as_bytes()));
-    let seal = check(&receipt)?;
+    let summary: serde_json::Value = serde_json::from_slice(&fs::read(dir.join("proof.json"))?)?;
+    let recorded = summary["image_id"].as_str().context("proof.json has no image_id")?;
+    let image_id = Digest::try_from(hex::decode(recorded)?.as_slice())?;
+
+    let seal = check(&receipt, image_id)?;
+    println!("PASS: the proof is valid for image ID {recorded}");
     println!("seal starts with 0x{}", hex::encode(&seal[..4]));
-    println!("PASS: the receipt verifies against the guest built on this machine");
+
+    let local = hex::encode(Digest::from(CHECK_ID).as_bytes());
+    if local == recorded {
+        println!("this machine built the same guest (same image ID)");
+    } else {
+        println!("this machine built a different guest: {local}");
+        println!("guest builds only match across machines when built in Docker");
+    }
     Ok(())
 }
 
