@@ -11,12 +11,14 @@ apt-get install -qy --no-install-recommends \
 
 # Set before installing: the RISC Zero installer looks for rustc on PATH.
 export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:$PATH"
+# The default is the version rust-toolchain.toml names, so only one copy is installed.
+channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
 command -v rustup >/dev/null ||
-  curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+  curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$channel"
 command -v rzup >/dev/null ||
   curl -sSf -L https://risczero.com/install | bash
 
-rustup toolchain install # the one rust-toolchain.toml names
+rustup toolchain install # adds the components and target in rust-toolchain.toml
 rzup install rust 1.97.0
 rzup install cargo-risczero 3.2.0
 rzup install r0vm 3.2.0
