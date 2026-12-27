@@ -1,0 +1,7 @@
+# The host toolchain. The guest's compiler is pinned separately, by the builder
+# image named in methods/build.rs.
+[toolchain]
+channel = "1.101.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32v1-none"]
