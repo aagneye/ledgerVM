@@ -11,7 +11,7 @@ Milestone 0: audit and feasibility. There is no application code yet.
 | Part of Milestone 0 | Machine | State |
 |---|---|---|
 | Source audit (RISC Zero, Stellar verifier, SDK, Stellar data) | Mac | being done |
-| Can this laptop make a real Groth16 proof? | Windows, WSL2 | being tested |
+| Can this laptop make a real Groth16 proof? | Windows, WSL2 | [yes](docs/laptop-proof.md) |
 
 **Read first:** [docs/upstream-findings.md](docs/upstream-findings.md). Nethermind's Stellar verifier cannot be used as it is.
 
