@@ -6,3 +6,4 @@ dist/
 .env.*
 *.zkey
 *.ptau
+test_snapshots/

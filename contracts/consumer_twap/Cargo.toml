@@ -1,0 +1,16 @@
+[package]
+name = "consumer-twap"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+# 25.x, the line Nethermind's verifier uses; 25.3.0 and later fix CVE-2026-32322.
+soroban-sdk = "=25.3.1"
+
+[dev-dependencies]
+soroban-sdk = { version = "=25.3.1", features = ["testutils"] }
