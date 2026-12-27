@@ -1,0 +1,15 @@
+[package]
+name = "ledger-vm-host"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+hex = "0.4"
+methods = { path = "../methods" }
+# "disable-dev-mode" makes fake receipts impossible, whatever RISC0_DEV_MODE says.
+risc0-zkvm = { version = "=3.2.0", features = ["disable-dev-mode"] }
+
+[dev-dependencies]
+ledger-vm-core = { path = "../crates/ledger-vm-core" }
+sha2 = "0.10"

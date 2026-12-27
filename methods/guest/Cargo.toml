@@ -1,0 +1,11 @@
+[package]
+name = "ledger-vm-guest"
+version = "0.1.0"
+edition = "2021"
+
+# Its own workspace: it is compiled for the zkVM, with its own lockfile.
+[workspace]
+
+[dependencies]
+ledger-vm-core = { path = "../../crates/ledger-vm-core" }
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std"] }

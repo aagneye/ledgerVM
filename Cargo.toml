@@ -1,5 +1,5 @@
 [workspace]
 resolver = "2"
-members = ["crates/ledger-vm-core"]
+members = ["crates/ledger-vm-core", "host", "methods"]
 # Each of these is its own workspace, with its own lockfile and target.
 exclude = ["methods/guest", "contracts", "experiments"]
