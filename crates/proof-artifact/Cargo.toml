@@ -4,7 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+borsh = { version = "1", default-features = false }
 hex = { version = "0.4", features = ["serde"] }
+price-journal = { path = "../price-journal" }
 # Verifying only: without the "client" and "prove" features nothing here can make a proof.
 risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std", "disable-dev-mode"] }
 serde = { version = "1", features = ["derive"] }

@@ -1,7 +1,8 @@
-//! The proof file, and the checks it must pass. Nothing here can make a proof.
+//! The proof files, and the checks they must pass. Nothing here can make a proof.
 
 use std::fmt;
 
+use price_journal::PriceJournal;
 use risc0_zkvm::{
     sha::{Digestible, Impl, Sha256},
     Groth16Receipt, Groth16ReceiptVerifierParameters, InnerReceipt, MaybePruned, Receipt,
@@ -9,7 +10,11 @@ use risc0_zkvm::{
 };
 use serde::{Deserialize, Serialize};
 
-/// The version of the file format below.
+mod stark;
+
+pub use stark::Stark;
+
+/// The version of the file formats.
 pub const SCHEMA_VERSION: u32 = 1;
 /// The only RISC Zero release whose proofs are accepted.
 pub const RISC0_VERSION: &str = "3.2.0";
@@ -18,8 +23,13 @@ pub const RISC0_VERSION: &str = "3.2.0";
 pub const SELECTOR: [u8; 4] = [0x2f, 0x34, 0xb7, 0x62];
 /// The selector, then the 256-byte Groth16 proof.
 pub const SEAL_LENGTH: usize = 260;
+/// The size of BN254's base field. The proof is eight numbers below it.
+const FIELD_SIZE: [u8; 32] = [
+    0x30, 0x64, 0x4e, 0x72, 0xe1, 0x31, 0xa0, 0x29, 0xb8, 0x50, 0x45, 0xb6, 0x81, 0x81, 0x58, 0x5d,
+    0x97, 0x81, 0x6a, 0x91, 0x68, 0x71, 0xca, 0x8d, 0x3c, 0x20, 0x8c, 0x16, 0xd8, 0x7c, 0xfd, 0x47,
+];
 
-/// One proof, with everything needed to check it.
+/// One Groth16 proof, with everything needed to check it.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Artifact {
@@ -45,7 +55,8 @@ pub struct Artifact {
     /// Digest of the Groth16 verifying key, which is the public result of the trusted setup.
     #[serde(with = "hex::serde")]
     pub trusted_setup_id: [u8; 32],
-    /// The Stellar network the input came from. Always empty for now: no guest checks one yet.
+    /// The ID of the Stellar network the journal is about, in hex. Empty if the journal names
+    /// none. It is here to be read: the journal is what the proof covers.
     pub network_id: Option<String>,
     /// SHA-256 of the input the guest read. The proof does not cover it.
     #[serde(with = "hex::serde")]
@@ -74,12 +85,18 @@ pub struct ProvingMetadata {
     pub memory_mib: u64,
     /// The most memory in use on the whole machine while proving.
     pub peak_memory_mib: u64,
+    /// How many of the seconds went into the last step, from the STARK proof to the Groth16
+    /// one. Empty if it was not measured on its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wrap_seconds: Option<u64>,
 }
 
 /// Why a proof was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rejection {
     NotGroth16,
+    NotStark,
+    Malformed,
     SchemaVersion,
     Risc0Version,
     SealLength,
@@ -95,12 +112,14 @@ impl fmt::Display for Rejection {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::NotGroth16 => "the receipt is not a Groth16 one",
+            Self::NotStark => "the receipt is not a STARK proof",
+            Self::Malformed => "the bytes are not a receipt",
             Self::SchemaVersion => "unknown version of the file format",
             Self::Risc0Version => "made for another RISC Zero release",
             Self::SealLength => "the seal has the wrong length",
             Self::Selector => "the seal is for another verifier",
             Self::TrustedSetup => "made with another trusted setup",
-            Self::NetworkClaim => "names a Stellar network, which this guest does not check",
+            Self::NetworkClaim => "names another Stellar network than its journal does",
             Self::JournalDigest => "the journal digest is not that of the journal",
             Self::ImageId => "a proof of another program",
             Self::Proof => "the proof does not hold for this program and journal",
@@ -117,6 +136,13 @@ fn sha256(bytes: &[u8]) -> [u8; 32] {
 /// Refuses with `reason` unless `holds`.
 fn require(holds: bool, reason: Rejection) -> Result<(), Rejection> {
     holds.then_some(()).ok_or(reason)
+}
+
+/// The network a journal is about. Only the price guest's journal names one: the one of
+/// Milestone 1's guest is a bare hash.
+fn network_of(journal: &[u8]) -> Option<String> {
+    let journal = PriceJournal::decode(journal).ok()?;
+    Some(hex::encode(journal.network_id))
 }
 
 impl Artifact {
@@ -147,7 +173,7 @@ impl Artifact {
             guest_build_hash: sha256(guest_binary),
             risc0_version: RISC0_VERSION.into(),
             trusted_setup_id: setup.digest().into(),
-            network_id: None,
+            network_id: network_of(&receipt.journal.bytes),
             input_manifest_hash: sha256(input),
             proving_metadata,
         })
@@ -173,12 +199,19 @@ impl Artifact {
             Rejection::Selector,
         )?;
         require(self.trusted_setup_id == setup, Rejection::TrustedSetup)?;
-        require(self.network_id.is_none(), Rejection::NetworkClaim)?;
+        require(
+            self.network_id == network_of(&self.journal),
+            Rejection::NetworkClaim,
+        )?;
         require(
             self.journal_digest == sha256(&self.journal),
             Rejection::JournalDigest,
         )?;
         require(self.image_id == image_id, Rejection::ImageId)?;
+        // RISC Zero ignores the highest bits of some of these numbers, so it takes several
+        // spellings of one proof. Here only the plain one counts.
+        let plain = proof.chunks(32).all(|number| *number < FIELD_SIZE[..]);
+        require(plain, Rejection::Proof)?;
 
         let claim = MaybePruned::Value(ReceiptClaim::ok(image_id, self.journal.clone()));
         let groth16 = Groth16Receipt::new(proof.to_vec(), claim, parameters.digest());

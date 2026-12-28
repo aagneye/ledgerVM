@@ -3023,7 +3023,9 @@ dependencies = [
 name = "proof-artifact"
 version = "0.1.0"
 dependencies = [
+ "borsh",
  "hex",
+ "price-journal",
  "risc0-groth16",
  "risc0-zkvm",
  "serde",

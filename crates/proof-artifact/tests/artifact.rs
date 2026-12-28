@@ -31,6 +31,7 @@ fn metadata() -> ProvingMetadata {
         cpu_threads: 16,
         memory_mib: 7_642,
         peak_memory_mib: 7_630,
+        wrap_seconds: None,
     }
 }
 
@@ -123,6 +124,18 @@ fn refuses_a_changed_seal() {
     }
 }
 
+/// RISC Zero's own check ignores the highest bits of some of these numbers. It would take
+/// other spellings of the same proof, which a contract may refuse.
+#[test]
+fn refuses_another_spelling_of_the_same_proof() {
+    for number in 0..8 {
+        for bit in [0x80, 0x40] {
+            let changed = after(|p| p.seal[4 + number * 32] ^= bit);
+            assert_eq!(changed, Err(Rejection::Proof), "number {number}, {bit:#x}");
+        }
+    }
+}
+
 #[test]
 fn refuses_a_seal_of_another_length() {
     assert_eq!(after(|p| p.seal.push(0)), Err(Rejection::SealLength));
@@ -156,9 +169,9 @@ fn refuses_another_format_release_or_setup() {
     assert_eq!(setup, Err(Rejection::TrustedSetup));
 }
 
-/// Nothing in the proof backs such a claim yet, so a file must not make it.
+/// This guest's journal names no network, so its file must not either.
 #[test]
-fn refuses_a_file_that_names_a_stellar_network() {
+fn refuses_a_file_that_names_a_network_its_journal_does_not() {
     let claimed = after(|p| p.network_id = Some("testnet".into()));
     assert_eq!(claimed, Err(Rejection::NetworkClaim));
 }
