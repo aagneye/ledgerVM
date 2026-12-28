@@ -133,6 +133,7 @@ All 221 crates.io packages in `contracts/Cargo.lock` were looked up on osv.dev:
 |---|---|---|---|
 | `soroban-sdk` 25.3.2 | CVE-2026-32322 ([GHSA-x2hw-px52-wp4m](https://github.com/advisories/GHSA-x2hw-px52-wp4m)), fixed in 25.3.0 | both contracts | None, the fix is in. Tried: 1 and "the field's size plus 1" now compare as equal, for BN254 and BLS12-381 |
 | `stellar-xdr` 25.0.0 | CVE-2026-29795 ([GHSA-x57h-xx53-v53w](https://github.com/stellar/rs-stellar-xdr/security/advisories/GHSA-x57h-xx53-v53w)), moderate, fixed in 25.0.1 | build tools and tests | None found. The fault is in turning text into a string with a length limit. In the SDK only the loading of saved test snapshots gets there, and our tests load none |
+| `stellar-xdr` 25.0.0 | [GHSA-3xhm-p452-9wjh](https://github.com/stellar/rs-stellar-xdr/security/advisories/GHSA-3xhm-p452-9wjh), fixed in 28.0.1. Added on 29 December 2026: it is not on osv.dev, so it was missed here | build tools and tests | None found. Lists read from JSON can be longer than allowed. As above, only saved test snapshots get there |
 | `soroban-env-host` 25.2.2 | GHSA-pm4j-7r4q-ccg8, low, fixed in 26.0.0 | tests | None on the network, which runs protocol 30 |
 | `heapless` 0.8.0 | RUSTSEC-2026-0574 to 0582 | the SDK | None found, see below |
 | `curve25519-dalek` 4.1.4, `crypto-bigint` 0.5.5 | RUSTSEC-2026-0620, RUSTSEC-2026-0387 | tests | None on the network |
