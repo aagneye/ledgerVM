@@ -5,13 +5,20 @@ members = [
     "crates/ledger-vm-core",
     "crates/price-journal",
     "crates/proof-artifact",
+    "crates/sdex-prices",
     "crates/stellar-archive",
     "crates/stellar-auth",
     "host",
     "methods",
 ]
 # Each of these is its own workspace, with its own lockfile and target.
-exclude = ["methods/guest", "methods/stellar-guest", "contracts", "experiments"]
+exclude = [
+    "methods/guest",
+    "methods/price-guest",
+    "methods/stellar-guest",
+    "contracts",
+    "experiments",
+]
 
 # Without this, tests that check signatures and hash real ledgers take minutes.
 [profile.dev.package]
