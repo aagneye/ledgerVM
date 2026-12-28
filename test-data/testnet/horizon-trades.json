@@ -1,0 +1,87 @@
+{
+  "_links": {
+    "self": {
+      "href": "https://horizon-testnet.stellar.org/trades?base_asset_type=native\u0026counter_asset_code=USDC\u0026counter_asset_issuer=GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU\u0026counter_asset_type=credit_alphanum4\u0026cursor=27804145100521472-0\u0026limit=2\u0026order=asc"
+    },
+    "next": {
+      "href": "https://horizon-testnet.stellar.org/trades?base_asset_type=native\u0026counter_asset_code=USDC\u0026counter_asset_issuer=GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU\u0026counter_asset_type=credit_alphanum4\u0026cursor=27804295424434177-0\u0026limit=2\u0026order=asc"
+    },
+    "prev": {
+      "href": "https://horizon-testnet.stellar.org/trades?base_asset_type=native\u0026counter_asset_code=USDC\u0026counter_asset_issuer=GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU\u0026counter_asset_type=credit_alphanum4\u0026cursor=27804145100550145-0\u0026limit=2\u0026order=desc"
+    }
+  },
+  "_embedded": {
+    "records": [
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GAI6RTDRFHNIJ2UQQNS4H4HLE2JRDATZHEY5A5OSL2YP3VHDBS7NV774"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GDSXDFWYIXOSQGZ77PU6K43JUJRCMNCDTXE54OY6ICOSNEZ4DID6QH2Y"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27804145100550145"
+          }
+        },
+        "id": "27804145100550145-0",
+        "paging_token": "27804145100550145-0",
+        "ledger_close_time": "2026-12-27T17:19:05Z",
+        "trade_type": "orderbook",
+        "base_offer_id": "997554",
+        "base_account": "GAI6RTDRFHNIJ2UQQNS4H4HLE2JRDATZHEY5A5OSL2YP3VHDBS7NV774",
+        "base_amount": "571.4483577",
+        "base_asset_type": "native",
+        "counter_offer_id": "4639490163527938049",
+        "counter_account": "GDSXDFWYIXOSQGZ77PU6K43JUJRCMNCDTXE54OY6ICOSNEZ4DID6QH2Y",
+        "counter_amount": "143.5800000",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU",
+        "base_is_seller": true,
+        "price": {
+          "n": "2512563",
+          "d": "10000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GDFCRB2F7EIIOX5BMHVLX5YSGUR2KBXJQVGKWB6XCKHCT2TRHMUJMMAT"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GAI6RTDRFHNIJ2UQQNS4H4HLE2JRDATZHEY5A5OSL2YP3VHDBS7NV774"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27804295424434177"
+          }
+        },
+        "id": "27804295424434177-0",
+        "paging_token": "27804295424434177-0",
+        "ledger_close_time": "2026-12-27T17:22:00Z",
+        "trade_type": "orderbook",
+        "base_offer_id": "4639490313851822081",
+        "base_account": "GDFCRB2F7EIIOX5BMHVLX5YSGUR2KBXJQVGKWB6XCKHCT2TRHMUJMMAT",
+        "base_amount": "70.7200000",
+        "base_asset_type": "native",
+        "counter_offer_id": "997553",
+        "counter_account": "GAI6RTDRFHNIJ2UQQNS4H4HLE2JRDATZHEY5A5OSL2YP3VHDBS7NV774",
+        "counter_amount": "17.5920398",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU",
+        "base_is_seller": false,
+        "price": {
+          "n": "50",
+          "d": "201"
+        }
+      }
+    ]
+  }
+}
