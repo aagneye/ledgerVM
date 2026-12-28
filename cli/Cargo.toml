@@ -1,0 +1,10 @@
+[package]
+name = "ledgervm"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+hex = "0.4"
+proof-artifact = { path = "../crates/proof-artifact" }
+serde_json = "1"
