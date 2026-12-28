@@ -1,12 +1,12 @@
 # Upstream findings (Milestone 0, partial)
 
-Checked on 27 December 2026 against public sources. Anything not written here has not been checked.
+Checked on 27 and 28 December 2026 against public sources. Anything not written here has not been checked.
 
 ## Short version
 
 1. Use **RISC Zero 3.2.0** (15 December 2026). Earlier versions can be made to accept false proofs.
-2. **Nethermind's Stellar verifier still has RISC Zero 3.0.0 settings.** It cannot check 3.2.0 proofs, and it is open to the forged ones. We need our own copy with the new settings.
-3. It also pins `soroban-sdk` 25.1.0, which is affected by CVE-2026-32322. Move to 25.3.0 or later.
+2. **Nethermind's Stellar verifier still has RISC Zero 3.0.0 settings.** It cannot check 3.2.0 proofs, and it is open to the forged ones. `contracts/groth16-verifier` is our copy with the new settings.
+3. Its manifest asks for `soroban-sdk` 25.1.0, which is affected by CVE-2026-32322. Its lockfile has 25.3.0, which is not. We use 25.3.2.
 4. Boundless, the hosted proving service, is archived. We prove on our own machines.
 
 ## RISC Zero
@@ -40,19 +40,20 @@ Commit `e8ff6ea202db` (2026-04-11). Its README says it has not been audited.
 | `parameters.json` version | `3.0.0` |
 | control root | `a54dc85ac99f851c92d7c96d7318af41dbe7c0194edfcc37eb4d422a998c1f56` |
 | BN254 control ID | `04446e66d300eb7fb45c9726bb53c793dda407a62e9601618bb43c5c14657ac0` |
-| `soroban-sdk` | `25.1.0` (`Cargo.toml`) |
+| `soroban-sdk` | `25.1.0` in `Cargo.toml`, 25.3.0 in `Cargo.lock` |
 
-- `contracts/groth16-verifier/build.rs` derives the selector and the verifying key from `parameters.json` at build time. To upgrade: replace `version`, `control_root`, `bn254_control_id` and `verification_key`, then rebuild. `docs/upgrading-groth16-verifier.md` describes the same steps.
+- `contracts/groth16-verifier/build.rs` derives the selector and the verifying key from `parameters.json` at build time. To upgrade: replace `version`, `control_root`, `bn254_control_id` and `verification_key`, then rebuild. The editing step of `docs/upgrading-groth16-verifier.md` leaves out the last one. Without it the selector is wrong: `620b4c8a`.
 - Seal layout: selector (4 bytes), `a` (64), `b` (128, order `x_c1, x_c0, y_c1, y_c0`), `c` (64).
-- Failure: `verify` returns `Result<(), VerifierError>`. Through the generated client, `verify` stops the transaction on an error and `try_verify` returns it (standard SDK behaviour, not tested by us yet).
+- Failure, tested in `contracts/consumer_twap/tests/submit.rs`: `verify` returns an error if the proof is wrong, and is stopped by Stellar if one of its points is not on the curve. A caller has to use `try_verify` and handle both.
 
 ## CVE-2026-32322
 
-[GHSA-x2hw-px52-wp4m](https://github.com/advisories/GHSA-x2hw-px52-wp4m): comparing BN254 or BLS12-381 scalar values skips the modular reduction. Fixed in `soroban-sdk` 25.3.0, 23.5.3 and 22.0.11. The verifier code does not compare scalar values, so the bug probably does not reach it. Upgrade anyway.
+[GHSA-x2hw-px52-wp4m](https://github.com/advisories/GHSA-x2hw-px52-wp4m): comparing BN254 or BLS12-381 scalar values skips the modular reduction. Fixed in `soroban-sdk` 25.3.0, 23.5.3 and 22.0.11. The verifier code does not compare scalar values, so the bug probably does not reach it. We use 25.3.2 anyway.
 
 ## Tools
 
-- Newest tags: `rs-soroban-sdk` v30.1.0, `stellar-cli` v30.1.0, `rs-stellar-xdr` v30.0.0. Which of them fit testnet is not checked.
+- Newest tags: `rs-soroban-sdk` v30.1.0, `stellar-cli` v30.1.0, `rs-stellar-xdr` v30.0.0.
+- Testnet runs protocol 30. It accepts contracts built with `soroban-sdk` 25.3.2, and `stellar-cli` 30.1.0 works with it (both used in Milestone 3). We stayed on 25.x because Nethermind's verifier is written for it.
 - `boundless-xyz/boundless`: archived, last push 2026-11-30.
 
 ## Not checked yet
