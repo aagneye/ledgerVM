@@ -6,9 +6,14 @@ export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:$PATH"
 
 docker info >/dev/null 2>&1 || { echo "Docker is not running, or this user may not use it"; exit 1; }
 
-echo "== host, shared crate and guest (the guest is built in Docker)"
+echo "== guests: their source"
+for guest in methods/guest methods/stellar-guest; do
+  cargo fmt --manifest-path $guest/Cargo.toml --check
+  cargo clippy --manifest-path $guest/Cargo.toml --locked -- -D warnings
+done
+
+echo "== host, shared crates and guests (the guests are built in Docker)"
 cargo fmt --all --check
-cargo fmt --manifest-path methods/guest/Cargo.toml --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 
