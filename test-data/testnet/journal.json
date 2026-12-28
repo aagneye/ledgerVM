@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "network_id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+  "quorum_set_hash": "59d361aef699a1ca165dfcea7ebdedf8f9889c35cf76b35cfcb173cd72a2d669",
+  "checkpoint_id": "b5912b23cf643f9d73e14092c55635d0b41ae8f376dfee4da885779d6c15203c",
+  "start_ledger": 6473657,
+  "end_ledger": 6473660,
+  "journal": "00000001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd47259d361aef699a1ca165dfcea7ebdedf8f9889c35cf76b35cfcb173cd72a2d669b5912b23cf643f9d73e14092c55635d0b41ae8f376dfee4da885779d6c15203c0062c7b90062c7bc",
+  "journal_digest": "01b223507b327da14c26cee9510cacd5e6e8ba5f9ea6c7d67d6977619f2753d9"
+}
