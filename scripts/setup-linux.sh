@@ -13,7 +13,9 @@ as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
 as_root apt-get update -q
 packages=(build-essential pkg-config libssl-dev curl ca-certificates git)
 # docker-buildx: the guest build writes its output with BuildKit.
-command -v docker >/dev/null || packages+=(docker.io docker-buildx)
+# Docker has to answer, not just be there: Docker Desktop puts a "docker" in WSL that only
+# prints an error.
+docker --version >/dev/null 2>&1 || packages+=(docker.io docker-buildx)
 if [ $gpu = yes ]; then packages+=(protobuf-compiler libclang-dev); fi
 as_root env DEBIAN_FRONTEND=noninteractive \
   apt-get install -qy --no-install-recommends "${packages[@]}"
