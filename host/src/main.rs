@@ -46,6 +46,8 @@ fn main() -> Result<()> {
                     "{out} asks for something else: use another folder"
                 );
             } else {
+                // Bad ledgers leave no file, which would stand in the way of good ones.
+                check_prices(&input)?;
                 write_whole(out, &input)?;
             }
         }
@@ -113,11 +115,37 @@ fn write(path: &str, value: &impl Serialize) -> Result<()> {
     )
 }
 
-/// Writes the whole file or none of it, so that an interrupted run leaves no broken one.
+/// Writes the whole file or none of it, so that an interrupted run leaves no broken one. Never
+/// replaces a file, not even one that another run finished in the meantime.
 fn write_whole(path: &str, bytes: &[u8]) -> Result<()> {
-    let unfinished = format!("{path}.unfinished");
+    let unfinished = format!("{path}.{}.unfinished", std::process::id());
     fs::write(&unfinished, bytes).with_context(|| format!("cannot write {unfinished}"))?;
-    fs::rename(&unfinished, path).with_context(|| format!("cannot write {path}"))?;
+    // A rename would replace the file.
+    fs::hard_link(&unfinished, path)
+        .with_context(|| format!("cannot write {path}, so the result is in {unfinished}"))?;
+    fs::remove_file(&unfinished)?;
     println!("wrote {path}");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two runs can end in the same place, hours after both looked whether it is empty.
+    #[test]
+    fn a_file_that_appeared_in_the_meantime_is_not_replaced() {
+        let folder = std::env::temp_dir().join(format!("ledgervm-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let proof = folder.join("proof.json");
+        let path = proof.to_str().unwrap();
+        write_whole(path, b"first").unwrap();
+        let error = format!("{:#}", write_whole(path, b"second").unwrap_err());
+        assert_eq!(fs::read(&proof).unwrap(), b"first");
+        // The second result is not lost either.
+        let kept = error.split("the result is in ").nth(1).unwrap();
+        let kept = kept.split(": ").next().unwrap();
+        assert_eq!(fs::read(kept).unwrap(), b"second");
+        fs::remove_dir_all(&folder).unwrap();
+    }
 }

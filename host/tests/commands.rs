@@ -53,6 +53,19 @@ fn a_folder_belongs_to_one_request() {
 }
 
 #[test]
+fn bad_ledgers_leave_no_file() {
+    let input = folder("no-trades").join("input.bin");
+    let out = input.to_str().unwrap();
+    // Nobody traded the pair in these.
+    let (done, printed) = price_input("6473658", out);
+    assert!(!done);
+    assert!(printed.contains("NoTrades"), "{printed}");
+    assert!(!input.exists());
+    // So the same folder works for good ones.
+    assert!(price_input("6473657", out).0);
+}
+
+#[test]
 fn a_finished_proof_is_never_overwritten() {
     let folder = folder("finished");
     let proof = folder.join("proof.json");
