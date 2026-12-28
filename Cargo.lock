@@ -4116,6 +4116,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "stellar-auth"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+ "stellar-xdr",
+]
+
+[[package]]
 name = "stellar-strkey"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

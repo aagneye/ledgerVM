@@ -5,6 +5,7 @@ members = [
     "crates/ledger-vm-core",
     "crates/proof-artifact",
     "crates/stellar-archive",
+    "crates/stellar-auth",
     "host",
     "methods",
 ]
