@@ -1019,6 +1019,9 @@ name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "hex-literal"
@@ -1579,6 +1582,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "proof-artifact"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "risc0-zkvm",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

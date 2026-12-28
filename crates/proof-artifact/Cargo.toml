@@ -1,0 +1,13 @@
+[package]
+name = "proof-artifact"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+hex = { version = "0.4", features = ["serde"] }
+# Verifying only: without the "client" and "prove" features nothing here can make a proof.
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std", "disable-dev-mode"] }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
