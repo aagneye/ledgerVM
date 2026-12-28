@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "cli",
     "crates/ledger-vm-core",
+    "crates/price-journal",
     "crates/proof-artifact",
     "crates/stellar-archive",
     "crates/stellar-auth",

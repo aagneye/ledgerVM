@@ -2978,6 +2978,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "price-journal"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "ledger-vm-core",
+ "serde_json",
+ "sha2",
+ "stellar-xdr",
+]
+
+[[package]]
 name = "primitive-types"
 version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
