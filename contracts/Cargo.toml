@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["consumer_twap", "groth16-verifier"]
+members = ["consumer_twap", "groth16-verifier", "price_consumer"]
 
 # groth16-verifier is a copy of Nethermind's contract. Its manifest is unchanged, so
 # it takes the values below from the workspace, as it does in their repository.

@@ -22,7 +22,7 @@ echo "== Soroban contracts"
 cd contracts
 cargo fmt --all --check
 # Not on groth16-verifier: that code is Nethermind's, and stays as they wrote it.
-cargo clippy -p consumer-twap --all-targets --no-deps --locked -- -D warnings
+cargo clippy -p consumer-twap -p price-consumer --all-targets --no-deps --locked -- -D warnings
 cargo test --locked
 cargo build --release --locked --target wasm32v1-none
 
