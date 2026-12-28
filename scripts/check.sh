@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs every check. Needs the tools from setup-linux.sh and a running Docker.
+# Runs every check. Needs the tools from setup-linux.sh and a running Docker. The last check
+# needs Node.js, and is skipped without it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:$PATH"
@@ -25,4 +26,11 @@ cargo clippy -p consumer-twap --all-targets --no-deps --locked -- -D warnings
 cargo test --locked
 cargo build --release --locked --target wasm32v1-none
 
-echo "All checks passed."
+echo "== prices, worked out a second time without the Rust code"
+cd ..
+if command -v node >/dev/null; then
+  node scripts/check-prices.mjs --saved
+  echo "All checks passed."
+else
+  echo "Node.js is missing: this check was SKIPPED. All others passed."
+fi
