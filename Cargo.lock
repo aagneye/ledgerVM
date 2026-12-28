@@ -2266,6 +2266,7 @@ name = "ledger-vm-host"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "ed25519-dalek",
  "hex",
  "ledger-vm-core",
  "methods",
@@ -2274,6 +2275,9 @@ dependencies = [
  "serde_json",
  "sha2",
  "sppark",
+ "stellar-archive",
+ "stellar-auth",
+ "stellar-xdr",
 ]
 
 [[package]]

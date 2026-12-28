@@ -1,2 +1,2 @@
-//! The guest program and its image ID, built by `build.rs`.
+//! The guest programs and their image IDs, built by `build.rs`.
 include!(concat!(env!("OUT_DIR"), "/methods.rs"));

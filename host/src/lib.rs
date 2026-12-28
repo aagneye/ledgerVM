@@ -1,9 +1,10 @@
-//! Runs the guest, and proves it.
+//! Runs the guests, and proves one of them.
 
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use anyhow::{Context, Result};
-use methods::{LEDGER_VM_GUEST_ELF, LEDGER_VM_GUEST_ID};
+use anyhow::{anyhow, Context, Result};
+use ledger_vm_core::Journal;
+use methods::{LEDGER_VM_GUEST_ELF, LEDGER_VM_GUEST_ID, STELLAR_GUEST_ELF, STELLAR_GUEST_ID};
 use proof_artifact::{Artifact, ProvingMetadata};
 use risc0_zkvm::{default_executor, default_prover, sha::Digest, ExecutorEnv, ProverOpts};
 
@@ -23,6 +24,22 @@ pub fn execute(input: &[u8]) -> Result<Vec<u8>> {
     let env = ExecutorEnv::builder().write_slice(input).build()?;
     let session = default_executor().execute(env, LEDGER_VM_GUEST_ELF)?;
     Ok(session.journal.bytes)
+}
+
+/// The Stellar guest's image ID, in hex.
+pub fn stellar_image_id() -> String {
+    hex::encode(Digest::from(STELLAR_GUEST_ID).as_bytes())
+}
+
+/// Runs the Stellar guest on `input`. Returns its journal, and how many cycles the
+/// checks took. No proof is made.
+pub fn check_ledgers(input: &[u8]) -> Result<(Journal, u64)> {
+    let env = ExecutorEnv::builder().write_slice(input).build()?;
+    let session = default_executor().execute(env, STELLAR_GUEST_ELF)?;
+    let journal = Journal::decode(&session.journal.bytes)
+        .map_err(|error| anyhow!("the guest's journal is not one: {error:?}"))?;
+    let cycles = session.segments.iter().map(|segment| segment.cycles);
+    Ok((journal, cycles.map(u64::from).sum()))
 }
 
 /// Makes a real Groth16 proof of the guest running on `payload`, and checks it.
