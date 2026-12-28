@@ -2,11 +2,13 @@
 
 use consumer_twap::{Accepted, ConsumerTwap, ConsumerTwapClient, Error};
 use groth16_verifier::{RiscZeroGroth16Verifier, RiscZeroGroth16VerifierClient};
-use risc0_interface::VerifierError;
+use risc0_interface::{ReceiptClaim, VerifierError};
 use soroban_sdk::{
     contract, contractimpl,
+    crypto::bn254::Fr,
+    map, symbol_short,
     testutils::{Events, Ledger},
-    Address, Bytes, BytesN, Env, Event, IntoVal, InvokeError, Symbol,
+    vec, Address, Bytes, BytesN, Env, Event, IntoVal, InvokeError, Symbol,
 };
 
 /// Two proofs of the same run. Groth16 proofs contain random numbers, so they differ.
@@ -23,6 +25,11 @@ const OLD_SEAL: &str = "\
     23ee63b110a8f1d20839f88f4f6956f8389d295ac04e706687d9cc381639a8e639211e9b4680311b";
 const OLD_IMAGE_ID: &str = "a77e54910c792ddc3f14878f3f1360af96612408d69074e87389a215f57595b9";
 const OLD_JOURNAL: &str = "01000078";
+
+/// ALLOWED_CONTROL_ROOT and BN254_IDENTITY_CONTROL_ID, as RISC Zero 3.2.0's source has them
+/// in risc0/circuit/recursion/src/control_id.rs.
+const CONTROL_ROOT: &str = "361e9e5b78c94f38bce5bb51b4c8c0464ade2e6b1a57500bb857a33443d0d775";
+const CONTROL_ID: &str = "1b90cf3d85c89ffd1c5f66fa9749337ac1993615888ba7f92b0cb59a01369706";
 
 fn bytes(hex: &str) -> Vec<u8> {
     hex::decode(hex.trim()).unwrap()
@@ -312,4 +319,64 @@ fn the_verifier_returns_an_error_or_stops() {
     let mut changed = seal.clone();
     changed[67] ^= 1;
     assert!(matches!(verify(&changed), Err(Err(_))));
+}
+
+fn reversed(bytes: &[u8]) -> Vec<u8> {
+    bytes.iter().rev().copied().collect()
+}
+
+fn bytes32(env: &Env, bytes: &[u8]) -> BytesN<32> {
+    Bytes::from_slice(env, bytes).try_into().unwrap()
+}
+
+/// Calls the verifier's `verify_proof`, which checks a proof against five numbers.
+fn verify_proof(
+    verifier: &RiscZeroGroth16VerifierClient,
+    seal: &[u8],
+    claim: &BytesN<32>,
+    control_id: &[u8],
+) -> Result<bool, Result<VerifierError, InvokeError>> {
+    let env = &verifier.env;
+    let point = |bytes: &[u8]| Bytes::from_slice(env, bytes).to_val();
+    let proof = map![
+        env,
+        (symbol_short!("a"), point(&seal[4..68])),
+        (symbol_short!("b"), point(&seal[68..196])),
+        (symbol_short!("c"), point(&seal[196..])),
+    ];
+    // RISC Zero splits a digest into two numbers, read from its last byte to its first.
+    let halves = |digest: &[u8]| {
+        let digest = reversed(digest);
+        [&digest[16..], &digest[..16]].map(|half| [&[0; 16], half].concat())
+    };
+    let [root_0, root_1] = halves(&bytes(CONTROL_ROOT));
+    let [claim_0, claim_1] = halves(&claim.to_array());
+    let mut numbers = vec![env];
+    for number in [&root_0, &root_1, &claim_0, &claim_1, control_id] {
+        numbers.push_back(Fr::from_bytes(bytes32(env, number)));
+    }
+    let args = (proof, numbers).into_val(env);
+    env.try_invoke_contract(&verifier.address, &Symbol::new(env, "verify_proof"), args)
+        .map(|answer| answer.unwrap())
+}
+
+/// Both orders of the control ID are valid numbers, so only a real proof shows which is right.
+#[test]
+fn a_proof_needs_the_control_id_read_from_its_last_byte() {
+    let env = Env::default();
+    let verifier = env.register(RiscZeroGroth16Verifier, ());
+    let verifier = RiscZeroGroth16VerifierClient::new(&env, &verifier);
+    let program = bytes32(&env, &image_id());
+    let digest = bytes32(&env, &field(PROOF, "journal_digest"));
+    let claim = ReceiptClaim::new(&env, program, digest).digest(&env);
+    let as_written = bytes(CONTROL_ID);
+    let ask =
+        |control_id: &[u8]| verify_proof(&verifier, &field(PROOF, "seal"), &claim, control_id);
+    assert_eq!(ask(&reversed(&as_written)), Ok(true));
+    assert_eq!(ask(&as_written), Ok(false));
+
+    let settings = include_str!("../../groth16-verifier/parameters.json");
+    let settings: serde_json::Value = serde_json::from_str(settings).unwrap();
+    let ours = settings["bn254_control_id"].as_str().unwrap();
+    assert_eq!(bytes(ours), reversed(&as_written));
 }
