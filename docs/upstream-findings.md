@@ -22,6 +22,15 @@ Checked on 27 December 2026 against public sources. Anything not written here ha
 - Also relevant: [GHSA-g6qg-9j8p-7j87](https://github.com/risc0/risc0/security/advisories/GHSA-g6qg-9j8p-7j87) (a substituted claim is accepted, fixed in 3.1.0) and CVE-2025-61588 (code execution in the guest, fixed in 2.3.2 and 3.0.3).
 - Prover image used without a CUDA GPU: `risczero/risc0-groth16-prover:v2026-12-01.1`, linux/amd64 only, 2.7 GB compressed, digest `sha256:400f9671d1d89daeb1f6e9c4f5694cb7ac4b89e8d0e13945375dca0083815ac7` (Docker Hub; the tag is named in `risc0/groth16/src/prove/docker.rs`).
 
+### Proving on a GPU (checked 28 December 2026)
+
+RISC Zero's documents do not list the Tesla T4. It works, with one library held back.
+
+- **The crash.** Built fresh, 3.2.0 makes the main proof on the GPU and then dies in the Groth16 step: `gpu_t.cuh:158 failed: "an illegal memory access was encountered"`. It is reported for other cards too, in [risc0#3785](https://github.com/risc0/risc0/issues/3785), which is still open.
+- **The cause.** The step reads `preprocessed_coeffs.bin` in 48-byte records. RISC Zero asks for `sppark` 0.1.12 or later, so a fresh build picks 0.1.16. Measured on the T4: a record takes 48 bytes with `sppark` 0.1.12 and 0.1.14, and 64 with 0.1.16, because its 256-bit numbers moved from 16-byte to 32-byte alignment. The GPU then reads from the wrong places. A comment on the report explains the same thing.
+- **What we do.** `host/Cargo.toml` pins `sppark` 0.1.12, the version in RISC Zero 3.2.0's own lockfile. This cannot weaken a proof: the verifier does not use `sppark`, and it refuses a wrong proof whoever made it.
+- **Extra tools it needs:** `protoc`, `libclang`, the CUDA toolkit (tested with 12.8), and the `risc0-groth16` 0.3.0 component. `scripts/setup-linux.sh --gpu` installs all but the toolkit.
+
 ## Nethermind `stellar-risc0-verifier`
 
 Commit `e8ff6ea202db` (2026-04-11). Its README says it has not been audited.
@@ -48,4 +57,4 @@ Commit `e8ff6ea202db` (2026-04-11). Its README says it has not been audited.
 
 ## Not checked yet
 
-History Archive data, ledger authentication, trade extraction, Soroban AMM evidence, guest cycle costs, identical image IDs across machines, and the seal encoding in risc0-ethereum.
+History Archive data, ledger authentication, trade extraction, Soroban AMM evidence, guest cycle costs, identical image IDs on a Mac (two x86_64 machines agree), and the seal encoding in risc0-ethereum.
