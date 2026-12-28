@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "image_id": "53659d212f5a1d589a5bfa56b31b9540778c9cfe4cffcc4303a86249000827e0",
+  "seal": "2f34b7620a6ca2890d2f747ec4c751934dc4eec5e21d47de129a73a626e06bc6ac1ecffa0d3b9747dbbcad7b7241e26c6eefa17ddd600c33798885e2f36e6096728a0e2e1d7f290ee0ea0198f67d320701a6e51bb24420c9e1a584bcd1d60cfc46fa33fb1898bd902332f793de569af570860af4d56898accfde198d7b4e82418f49b6ac1d9e20674ae6a20e9be82cf2cba3f79c1eced99fa4bf431c8679b11a3a1847ac126cb99c80043e84612f5e87f67351a1f8e0f1776caa3fac152579a45359ea35270c9902447389d0567424b84927c1f38d66e284c9a4c0f1d0d886cb3be3760c14cf837e7141f34e4721a1ae9031635f64a96994c14ed74ccefbd351bf89bede",
+  "selector": "2f34b762",
+  "journal": "f52cc8e63cf31d642b1af538324c317eefc91cd492c0624c393ddae7cbc3cf56",
+  "journal_digest": "455279052d4eeb219edecfad6424be717fd6327c75fa59a0592989da7d4dced5",
+  "guest_build_hash": "403bb8da1e4bd919516eff2e2bcc7acbd34eee293cdbfcca88c83f71a0314fa7",
+  "risc0_version": "3.2.0",
+  "trusted_setup_id": "11c855c06d28f81bac2bda31c347fe8e64d1049ca608630fcfd87f608160570c",
+  "network_id": null,
+  "input_manifest_hash": "f60ace16a850844bd5806d1b895acb91f6f504eeeaf20032fc209a7aefd8b2a2",
+  "proving_metadata": {
+    "finished_at": 1798436636,
+    "seconds": 10,
+    "segments": 1,
+    "total_cycles": 32768,
+    "user_cycles": 5241,
+    "segment_limit_po2": 20,
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4",
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "peak_gpu_memory_mib": 6895,
+    "cpu": "AMD EPYC 7V12 64-Core Processor",
+    "cpu_threads": 64,
+    "memory_mib": 443385,
+    "peak_memory_mib": 8601
+  }
+}

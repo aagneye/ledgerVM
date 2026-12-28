@@ -1,0 +1,315 @@
+//! Submits real proofs to both contracts, and everything that must be refused.
+
+use consumer_twap::{Accepted, ConsumerTwap, ConsumerTwapClient, Error};
+use groth16_verifier::{RiscZeroGroth16Verifier, RiscZeroGroth16VerifierClient};
+use risc0_interface::VerifierError;
+use soroban_sdk::{
+    contract, contractimpl,
+    testutils::{Events, Ledger},
+    Address, Bytes, BytesN, Env, Event, IntoVal, InvokeError, Symbol,
+};
+
+/// Two proofs of the same run. Groth16 proofs contain random numbers, so they differ.
+const PROOF: &str = include_str!("../../../proofs/milestone-2/proof.json");
+const SECOND_PROOF: &str = include_str!("../../../proofs/milestone-2/second-proof.json");
+
+/// A real proof made by RISC Zero 3.0.0, from the tests of Nethermind's verifier.
+const OLD_SEAL: &str = "\
+    73c457ba00ed80ebea52a2d76cdb53fd339768be101bbf733414e516a89b62d6466d8fa827a3d9d7759b77bd\
+    ac2eda08a4248aa32f42b93384ba7844ddad105b539aecf0108793c7cd9347d4b34ae3c5e3944fff50743f3c\
+    aaae49219bbeb2d3286856850a05600f8fc387adcd0db957678a00737370a11381fe92d8c699328bc868b50f\
+    26ef6c70fc43b0dd8365a72c0bc987d812802192271c248cecf90d463a2f6f93181af897801e059429acfc21\
+    f522a53c6185806f69f117b86dbf5628bbc64975026d1c849506f3077964d07c1accd5893d21535d28a4de56\
+    23ee63b110a8f1d20839f88f4f6956f8389d295ac04e706687d9cc381639a8e639211e9b4680311b";
+const OLD_IMAGE_ID: &str = "a77e54910c792ddc3f14878f3f1360af96612408d69074e87389a215f57595b9";
+const OLD_JOURNAL: &str = "01000078";
+
+fn bytes(hex: &str) -> Vec<u8> {
+    hex::decode(hex.trim()).unwrap()
+}
+
+fn field(proof: &str, name: &str) -> Vec<u8> {
+    let proof: serde_json::Value = serde_json::from_str(proof).unwrap();
+    bytes(proof[name].as_str().unwrap())
+}
+
+/// The image ID as the guest's build wrote it.
+fn image_id() -> Vec<u8> {
+    bytes(include_str!("../../../methods/IMAGE_ID"))
+}
+
+fn deploy(image_id: &[u8]) -> ConsumerTwapClient<'static> {
+    let env = Env::default();
+    let verifier = env.register(RiscZeroGroth16Verifier, ());
+    deploy_with(&env, &verifier, image_id)
+}
+
+fn deploy_with(env: &Env, verifier: &Address, image_id: &[u8]) -> ConsumerTwapClient<'static> {
+    let image_id: BytesN<32> = Bytes::from_slice(env, image_id).try_into().unwrap();
+    let consumer = env.register(ConsumerTwap, (verifier, image_id));
+    ConsumerTwapClient::new(env, &consumer)
+}
+
+fn submit(consumer: &ConsumerTwapClient, seal: &[u8], journal: &[u8]) -> Result<(), Error> {
+    let seal = Bytes::from_slice(&consumer.env, seal);
+    let journal = Bytes::from_slice(&consumer.env, journal);
+    consumer
+        .try_submit(&seal, &journal)
+        .map(|accepted| accepted.unwrap())
+        .map_err(|refused| refused.expect("the contract stopped without giving a reason"))
+}
+
+fn accepted_at(consumer: &ConsumerTwapClient, journal: &[u8]) -> Option<u32> {
+    consumer.accepted_at(&Bytes::from_slice(&consumer.env, journal))
+}
+
+#[test]
+fn accepts_the_real_proof_and_records_it() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    let env = &consumer.env;
+    env.ledger().set_sequence_number(1234);
+    assert_eq!(accepted_at(&consumer, &journal), None);
+
+    assert_eq!(submit(&consumer, &seal, &journal), Ok(()));
+
+    // The digest the contract worked out is the one the prover's Rust code did.
+    let digest: [u8; 32] = field(PROOF, "journal_digest").try_into().unwrap();
+    let event = Accepted {
+        journal_digest: BytesN::from_array(env, &digest),
+        journal: Bytes::from_slice(env, &journal),
+    };
+    assert_eq!(env.events().all(), [event.to_xdr(env, &consumer.address)]);
+    assert_eq!(accepted_at(&consumer, &journal), Some(1234));
+}
+
+#[test]
+fn refuses_seals_for_other_verifiers() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    for selector in [
+        [0xe7, 0x1e, 0x66, 0x20], // RISC Zero 3.1.0, whose proofs can be forged
+        [0x73, 0xc4, 0x57, 0xba], // RISC Zero 3.0.0
+        [0xff, 0xff, 0xff, 0xff], // RISC Zero's development mode, which proves nothing
+    ] {
+        let seal = [&selector, &seal[4..]].concat();
+        assert_eq!(
+            submit(&consumer, &seal, &journal),
+            Err(Error::WrongSelector)
+        );
+    }
+}
+
+#[test]
+fn refuses_a_proof_made_by_an_older_release() {
+    // The contract expects the very program that was proved, so only the release is wrong.
+    let consumer = deploy(&bytes(OLD_IMAGE_ID));
+    let (seal, journal) = (bytes(OLD_SEAL), bytes(OLD_JOURNAL));
+    assert_eq!(
+        submit(&consumer, &seal, &journal),
+        Err(Error::WrongSelector)
+    );
+    let relabelled = [&field(PROOF, "seal")[..4], &seal[4..]].concat();
+    assert_eq!(
+        submit(&consumer, &relabelled, &journal),
+        Err(Error::InvalidProof)
+    );
+}
+
+#[test]
+fn refuses_a_proof_with_any_byte_changed() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    for i in 4..seal.len() {
+        let mut changed = seal.clone();
+        changed[i] ^= 1;
+        assert_eq!(
+            submit(&consumer, &changed, &journal),
+            Err(Error::InvalidProof),
+            "byte {i}"
+        );
+    }
+}
+
+#[test]
+fn refuses_seals_of_the_wrong_length() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    for short in [0, 3] {
+        assert_eq!(
+            submit(&consumer, &seal[..short], &journal),
+            Err(Error::WrongSelector)
+        );
+    }
+    let long = [&seal[..], &[0]].concat();
+    for wrong in [&seal[..4], &seal[..259], &long] {
+        assert_eq!(submit(&consumer, wrong, &journal), Err(Error::InvalidProof));
+    }
+}
+
+#[test]
+fn refuses_another_journal() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    let mut changed = journal.clone();
+    changed[31] ^= 1;
+    let long = [&journal[..], &[0]].concat();
+    for wrong in [&changed[..], &long, &[]] {
+        assert_eq!(submit(&consumer, &seal, wrong), Err(Error::InvalidProof));
+        assert_eq!(accepted_at(&consumer, wrong), None);
+    }
+}
+
+#[test]
+fn refuses_a_proof_of_another_program() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let reversed: Vec<u8> = image_id().into_iter().rev().collect();
+    // RISC Zero holds an image ID as eight little-endian words.
+    let swapped: Vec<u8> = image_id()
+        .chunks(4)
+        .flat_map(|word| word.iter().rev().copied())
+        .collect();
+    for other in [reversed, swapped] {
+        assert_eq!(
+            submit(&deploy(&other), &seal, &journal),
+            Err(Error::InvalidProof)
+        );
+    }
+}
+
+/// Stands in for the verifier, and answers without saying yes.
+#[contract]
+struct SaysFalse;
+
+#[contractimpl]
+impl SaysFalse {
+    pub fn verify(_: Env, _seal: Bytes, _image_id: BytesN<32>, _journal: BytesN<32>) -> bool {
+        false
+    }
+}
+
+#[test]
+fn refuses_when_the_verifier_does_not_say_yes() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let env = Env::default();
+    let consumer = deploy_with(&env, &env.register(SaysFalse, ()), &image_id());
+    assert_eq!(submit(&consumer, &seal, &journal), Err(Error::InvalidProof));
+}
+
+#[test]
+fn a_refused_proof_does_not_block_the_right_one() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    let mut changed = seal.clone();
+    changed[100] ^= 1;
+    assert_eq!(
+        submit(&consumer, &changed, &journal),
+        Err(Error::InvalidProof)
+    );
+    assert_eq!(accepted_at(&consumer, &journal), None);
+    assert_eq!(submit(&consumer, &seal, &journal), Ok(()));
+}
+
+#[test]
+fn accepts_a_journal_once() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let second = field(SECOND_PROOF, "seal");
+    assert_ne!(seal, second);
+    assert_eq!(submit(&deploy(&image_id()), &second, &journal), Ok(()));
+
+    let consumer = deploy(&image_id());
+    assert_eq!(submit(&consumer, &seal, &journal), Ok(()));
+    for replay in [&seal, &second] {
+        assert_eq!(
+            submit(&consumer, replay, &journal),
+            Err(Error::AlreadyAccepted)
+        );
+    }
+    // Long after the record's lifetime has run out, it still blocks a replay.
+    let env = &consumer.env;
+    env.ledger().with_mut(|ledger| {
+        ledger.sequence_number += 2 * ledger.max_entry_ttl;
+    });
+    assert_eq!(
+        submit(&consumer, &seal, &journal),
+        Err(Error::AlreadyAccepted)
+    );
+}
+
+/// scripts/testnet-demo.sh works out the same name.
+#[test]
+fn a_record_is_named_after_the_program_and_the_journal() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    let env = &consumer.env;
+    let both = Bytes::from_slice(env, &[image_id(), journal.clone()].concat());
+    let name = (
+        Symbol::new(env, "Accepted"),
+        env.crypto().sha256(&both).to_bytes(),
+    );
+    let on_record = || env.as_contract(&consumer.address, || env.storage().persistent().has(&name));
+    assert!(!on_record());
+    assert_eq!(submit(&consumer, &seal, &journal), Ok(()));
+    assert!(on_record());
+}
+
+#[test]
+fn a_record_can_be_read_for_30_days_without_restoring_it() {
+    let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
+    let consumer = deploy(&image_id());
+    let env = &consumer.env;
+    assert_eq!(submit(&consumer, &seal, &journal), Ok(()));
+    let accepted = env.ledger().sequence();
+    let restored_after = |ledgers: u32| {
+        env.ledger().set_sequence_number(accepted + ledgers);
+        // The first read restores the contract itself, if it has been archived.
+        assert_eq!(accepted_at(&consumer, &[]), None);
+        assert_eq!(accepted_at(&consumer, &journal), Some(accepted));
+        env.cost_estimate().resources().disk_read_entries
+    };
+    let month = 30 * 24 * 60 * 60 / 5;
+    assert_eq!(restored_after(month), 0);
+    assert_eq!(restored_after(month + 1), 1);
+}
+
+#[test]
+fn the_constructor_runs_once() {
+    let consumer = deploy(&image_id());
+    let env = &consumer.env;
+    let (verifier, program) = (consumer.verifier(), consumer.image_id());
+    assert_eq!(program.to_array()[..], image_id()[..]);
+
+    // No other function sets them.
+    let args = (consumer.address.clone(), BytesN::from_array(env, &[7; 32])).into_val(env);
+    let constructor = Symbol::new(env, "__constructor");
+    let again = env.try_invoke_contract::<(), InvokeError>(&consumer.address, &constructor, args);
+    assert!(again.is_err());
+    assert_eq!(
+        (consumer.verifier(), consumer.image_id()),
+        (verifier, program)
+    );
+}
+
+/// Why the consumer must handle two kinds of failure.
+#[test]
+fn the_verifier_returns_an_error_or_stops() {
+    let env = Env::default();
+    let verifier = env.register(RiscZeroGroth16Verifier, ());
+    let verifier = RiscZeroGroth16VerifierClient::new(&env, &verifier);
+    let seal = field(PROOF, "seal");
+    let image_id: BytesN<32> = Bytes::from_slice(&env, &image_id()).try_into().unwrap();
+    let digest: [u8; 32] = field(PROOF, "journal_digest").try_into().unwrap();
+    let digest = BytesN::from_array(&env, &digest);
+    let verify =
+        |seal: &[u8]| verifier.try_verify(&Bytes::from_slice(&env, seal), &image_id, &digest);
+    assert_eq!(verify(&seal), Ok(Ok(())));
+
+    // Points on the curve, but the first and the last are swapped: a returned error.
+    let swapped = [&seal[..4], &seal[196..], &seal[68..196], &seal[4..68]].concat();
+    assert_eq!(verify(&swapped), Err(Ok(VerifierError::InvalidProof)));
+
+    // Not a point on the curve: the host stops the verifier.
+    let mut changed = seal.clone();
+    changed[67] ^= 1;
+    assert!(matches!(verify(&changed), Err(Err(_))));
+}

@@ -431,6 +431,10 @@ checksum = "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8"
 name = "consumer-twap"
 version = "0.1.0"
 dependencies = [
+ "groth16-verifier",
+ "hex",
+ "risc0-interface",
+ "serde_json",
  "soroban-sdk",
 ]
 
