@@ -22,14 +22,8 @@ export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:/usr/local/cuda/bin:$PATH"
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "proofs can only be made on x86_64 Linux"; exit 1; }
 docker info >/dev/null 2>&1 || { echo "Docker is not running, or this user may not use it"; exit 1; }
 
-if [ ${#features[@]} -eq 0 ]; then
-  # On the CPU the last step runs in this image, which RISC Zero looks up by its
-  # tag. Fetch the exact image we know and give it that tag.
-  image=risczero/risc0-groth16-prover
-  digest=sha256:400f9671d1d89daeb1f6e9c4f5694cb7ac4b89e8d0e13945375dca0083815ac7
-  docker pull -q "$image@$digest"
-  docker tag "$image@$digest" "$image:v2026-12-01.1"
-fi
+# On the CPU the last step runs in Docker.
+[ ${#features[@]} -gt 0 ] || ./scripts/groth16-image.sh
 
 cargo run --release --locked -p ledger-vm-host "${features[@]}" -- prove "$payload" "$out"
 # This program cannot make proofs and trusts nothing the prover wrote.

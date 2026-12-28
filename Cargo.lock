@@ -2274,6 +2274,7 @@ dependencies = [
  "proof-artifact",
  "risc0-zkvm",
  "sdex-prices",
+ "serde",
  "serde_json",
  "sha2",
  "sppark",

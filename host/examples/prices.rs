@@ -6,14 +6,13 @@
 //!   66220070 66220073 native USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN
 //! ```
 
-use std::{env, fs, path::Path, time::Instant};
+use std::{env, path::Path, time::Instant};
 
-use anyhow::{anyhow, bail, Context, Result};
-use ledger_vm_host::{check_prices, price_image_id};
+use anyhow::{anyhow, bail, Result};
+use ledger_vm_host::{check_prices, price_image_id, price_input};
 use price_journal::PriceJournal;
-use sdex_prices::{asset, trades, Request};
+use sdex_prices::{trades, Request};
 use sha2::{Digest, Sha256};
-use stellar_archive::{evidence, Archive};
 use stellar_auth::Evidence;
 
 const USAGE: &str = "prices <testnet|pubnet> <folder> <first> <last> <base> <quote>";
@@ -23,26 +22,14 @@ fn main() -> Result<()> {
     let [network, folder, first, last, base, quote] = &arguments[..] else {
         bail!("usage: {USAGE}");
     };
-    let passphrase = match &**network {
-        "testnet" => stellar_auth::TESTNET,
-        "pubnet" => stellar_auth::PUBLIC,
-        _ => bail!("usage: {USAGE}"),
-    };
-    let quorum_set = fs::read_to_string(format!("quorum-sets/{network}.json"))
-        .context("run this in the repository's top folder")?;
-    let evidence = evidence(
-        passphrase,
-        &serde_json::from_str(&quorum_set)?,
-        &Archive::open(Path::new(folder))?,
+    let input = price_input(
+        network,
+        Path::new(folder),
         first.parse()?..=last.parse()?,
+        base,
+        quote,
     )?;
-    let name = |name: &str| asset(name).map_err(|_| anyhow!("{name} is not an asset"));
-    let request = Request {
-        base: name(base)?,
-        quote: name(quote)?,
-        evidence: &evidence,
-    };
-    let input = request.encode();
+    let request = Request::decode(&input).map_err(|error| anyhow!("{error:?}"))?;
     println!("input      {} bytes", input.len());
     println!("sha256     {}", hex::encode(Sha256::digest(&input)));
 
@@ -52,7 +39,7 @@ fn main() -> Result<()> {
         "ledgers    {} to {}",
         checked.start_ledger, checked.end_ledger
     );
-    let signatures = Evidence::decode(&evidence).map_err(|error| anyhow!("{error:?}"))?;
+    let signatures = Evidence::decode(request.evidence).map_err(|error| anyhow!("{error:?}"))?;
     println!("signatures {}", signatures.envelopes.len());
     println!("trades     ledger-transaction-operation-fill, base, quote, who sold base");
     for ledger in &ledgers {
