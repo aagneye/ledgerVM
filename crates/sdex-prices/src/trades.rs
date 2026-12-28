@@ -107,7 +107,7 @@ pub(crate) fn trades_in(
 }
 
 /// The results of a transaction's operations, or none if it failed: then none of them had
-/// an effect, whatever is listed. Nothing if the result contradicts itself.
+/// an effect, whatever is listed. Nothing if a fee bump succeeded and its inside did not.
 fn operations(result: &TransactionResultResult) -> Option<&[OperationResult]> {
     match result {
         TransactionResultResult::TxSuccess(operations) => Some(operations),
@@ -286,6 +286,11 @@ mod tests {
         let results = [
             failed(operations()),
             fee_bump(false, inner),
+            // Stellar should never write this one. Only the outside says what took effect.
+            fee_bump(
+                false,
+                InnerTransactionResultResult::TxSuccess(operations().try_into().unwrap()),
+            ),
             fee_bump(false, InnerTransactionResultResult::TxBadSeq),
             TransactionResultResult::TxInsufficientBalance,
         ];

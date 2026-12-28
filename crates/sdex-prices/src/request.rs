@@ -147,6 +147,24 @@ mod tests {
     }
 
     #[test]
+    fn accepts_every_code_that_stellar_allows() {
+        let key = issuer(7).to_string();
+        let codes = [
+            (1, "A"),
+            (1, "usd"),
+            (1, "z9Z0"),
+            (2, "abcde"),
+            (2, "Twelve12code"),
+        ];
+        for (kind, code) in codes {
+            let expected = id(kind, code.as_bytes(), 7);
+            assert_eq!(asset(&format!("{code}:{key}")), Ok(expected), "{code}");
+            let input = [expected, XLM].concat();
+            assert!(Request::decode(&input).is_ok(), "{code}");
+        }
+    }
+
+    #[test]
     fn has_the_documented_encoding() {
         let request = Request {
             base: XLM,

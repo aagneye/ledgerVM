@@ -613,7 +613,16 @@ fn invented_ledgers_without_a_price() -> Vec<Case> {
         ),
         second(
             "a closing time in seconds only",
-            with(at(5_000), &|value| value.ext = StellarValueExt::Basic),
+            with(at(5_000), &|value| {
+                value.ext = StellarValueExt::Signed(Default::default());
+            }),
+            Error::BadCloseTime(LEDGER + 1),
+        ),
+        second(
+            "dropped transactions, and a closing time in seconds only",
+            with(at(5_000), &|value| {
+                value.ext = StellarValueExt::EmptyTxSet(Default::default());
+            }),
             Error::BadCloseTime(LEDGER + 1),
         ),
         second(
