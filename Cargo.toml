@@ -1,5 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["cli", "crates/ledger-vm-core", "crates/proof-artifact", "host", "methods"]
+members = [
+    "cli",
+    "crates/ledger-vm-core",
+    "crates/proof-artifact",
+    "crates/stellar-archive",
+    "host",
+    "methods",
+]
 # Each of these is its own workspace, with its own lockfile and target.
 exclude = ["methods/guest", "contracts", "experiments"]
