@@ -1,7 +1,7 @@
 //! Builds the guest inside a pinned container, so every machine gets the same
 //! image ID.
 
-use std::{collections::HashMap, path::PathBuf};
+use std::{collections::HashMap, env, path::PathBuf};
 
 use risc0_build::{embed_methods_with_options, DockerOptionsBuilder, GuestOptionsBuilder};
 
@@ -11,7 +11,10 @@ const BUILDER_TAG: &str =
 
 fn main() {
     // The container gets the whole repository, because the guest uses crates/.
-    let repository = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    // Asked for at run time: two checkouts can share one target folder, and then
+    // this program may have been compiled in the other one.
+    let methods = env::var_os("CARGO_MANIFEST_DIR").expect("set by Cargo");
+    let repository = PathBuf::from(methods).join("..");
     let docker = DockerOptionsBuilder::default()
         .root_dir(repository)
         .docker_container_tag(BUILDER_TAG)
