@@ -24,12 +24,20 @@ as_root env DEBIAN_FRONTEND=noninteractive \
 export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:$PATH"
 # The default is the version rust-toolchain.toml names, so only one copy is installed.
 channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
-command -v rustup >/dev/null ||
-  curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$channel"
-command -v rzup >/dev/null ||
-  curl -sSf -L https://risczero.com/install | bash
-
+# Both installers are fixed versions, checked before they run: rustup by the hash here, rzup by
+# crates.io's hash and its own lockfile.
+if ! command -v rustup >/dev/null; then
+  installer=$(mktemp -d)
+  curl -sSf -o "$installer/rustup-init" \
+    https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-unknown-linux-gnu/rustup-init
+  echo "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13  $installer/rustup-init" |
+    sha256sum --check --quiet
+  chmod +x "$installer/rustup-init"
+  "$installer/rustup-init" -y --profile minimal --default-toolchain "$channel"
+  rm -r "$installer"
+fi
 rustup toolchain install # adds the components and target in rust-toolchain.toml
+command -v rzup >/dev/null || cargo install --locked rzup --version 0.6.1
 rzup install rust 1.97.0
 rzup install cargo-risczero 3.2.0
 rzup install r0vm 3.2.0
