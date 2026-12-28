@@ -7,7 +7,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:$PATH"
 docker info >/dev/null 2>&1 || { echo "Docker is not running, or this user may not use it"; exit 1; }
 
 echo "== guests: their source"
-for guest in methods/guest methods/stellar-guest; do
+for guest in methods/guest methods/stellar-guest methods/price-guest; do
   cargo fmt --manifest-path $guest/Cargo.toml --check
   cargo clippy --manifest-path $guest/Cargo.toml --locked -- -D warnings
 done

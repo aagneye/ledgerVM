@@ -12,6 +12,7 @@ anyhow = "1"
 hex = "0.4"
 ledger-vm-core = { path = "../crates/ledger-vm-core" }
 methods = { path = "../methods" }
+price-journal = { path = "../crates/price-journal" }
 proof-artifact = { path = "../crates/proof-artifact" }
 # No "bonsai" feature: nothing here can send work to a hosted prover.
 # "disable-dev-mode" makes fake receipts impossible, whatever RISC0_DEV_MODE says.
@@ -24,6 +25,7 @@ sppark = { version = "=0.1.12", optional = true }
 
 [dev-dependencies]
 ed25519-dalek = { version = "=2.2.0", default-features = false }
+sdex-prices = { path = "../crates/sdex-prices" }
 sha2 = "0.10"
 stellar-archive = { path = "../crates/stellar-archive" }
 stellar-auth = { path = "../crates/stellar-auth" }

@@ -26,6 +26,7 @@ fn main() {
         .expect("guest options");
     embed_methods_with_options(HashMap::from([
         ("ledger-vm-guest", options.clone()),
-        ("stellar-guest", options),
+        ("stellar-guest", options.clone()),
+        ("price-guest", options),
     ]));
 }
