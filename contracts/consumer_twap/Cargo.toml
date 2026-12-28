@@ -9,8 +9,7 @@ crate-type = ["cdylib", "rlib"]
 doctest = false
 
 [dependencies]
-# 25.x, the line Nethermind's verifier uses; 25.3.0 and later fix CVE-2026-32322.
-soroban-sdk = "=25.3.2"
+soroban-sdk = { workspace = true }
 
 [dev-dependencies]
-soroban-sdk = { version = "=25.3.2", features = ["testutils"] }
+soroban-sdk = { workspace = true, features = ["testutils"] }

@@ -12,10 +12,11 @@ cargo fmt --manifest-path methods/guest/Cargo.toml --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 
-echo "== Soroban contract"
+echo "== Soroban contracts"
 cd contracts
 cargo fmt --all --check
-cargo clippy --all-targets --locked -- -D warnings
+# Not on groth16-verifier: that code is Nethermind's, and stays as they wrote it.
+cargo clippy -p consumer-twap --all-targets --no-deps --locked -- -D warnings
 cargo test --locked
 cargo build --release --locked --target wasm32v1-none
 

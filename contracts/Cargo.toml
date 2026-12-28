@@ -1,6 +1,25 @@
 [workspace]
 resolver = "2"
-members = ["consumer_twap"]
+members = ["consumer_twap", "groth16-verifier"]
+
+# groth16-verifier is a copy of Nethermind's contract. Its manifest is unchanged, so
+# it takes the values below from the workspace, as it does in their repository.
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# 25.x is the line Nethermind's verifier uses. 25.3.0 and later fix CVE-2026-32322.
+soroban-sdk = "=25.3.2"
+# Nethermind's own crates, at the commit the copy was taken from.
+risc0-interface = { git = "https://github.com/NethermindEth/stellar-risc0-verifier", rev = "e8ff6ea202db195352c0141ecc533ff649393fe4" }
+build-utils = { git = "https://github.com/NethermindEth/stellar-risc0-verifier", rev = "e8ff6ea202db195352c0141ecc533ff649393fe4" }
+ark-bn254 = "0.5.0"
+ark-ec = "0.5.0"
+ark-ff = "0.5.0"
+ark-serialize = "0.5.0"
+hex = "0.4.3"
 
 # The usual release settings for a Soroban contract.
 [profile.release]
