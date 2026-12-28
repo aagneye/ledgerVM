@@ -6,6 +6,8 @@ A proof of the Stellar guest (`methods/stellar-guest`) says:
 
 It does not say that the quorum set is a good one. **Whoever uses a proof has to decide which validators to trust.** Everything else in that sentence is checked.
 
+The price guest (`methods/price-guest`) makes the same checks first, with the same code, so all of this holds for it too. What its prices mean, and what they do not, is in [prices.md](prices.md).
+
 ## How ledgers get their authority
 
 No validator signs a ledger header. For each new ledger they sign a value that commits to a set of transactions, and that set commits to the hash of the ledger before it. So the guest looks one ledger ahead:
@@ -24,7 +26,7 @@ validators' signatures on ledger N+1
 |---|---|---|
 | Do the headers form a chain? | yes | Each has the SHA-256 of the one before it, and the next number |
 | Did the validators sign? | yes | Ed25519 over the network ID, the message type and the statement |
-| Are they enough? | yes | They satisfy every threshold in the quorum set. Each of them names this same quorum set in its vote, so they are a quorum by their own rules too. The quorum set must be one that Stellar Core would accept |
+| Are they enough? | yes | They satisfy every threshold in the quorum set. Each of them names this same quorum set in its vote, so they are a quorum by their own rules too. The quorum set must be one that Stellar Core would accept. Signatures are not just counted: see [below](#why-fourteen-signatures-are-not-always-enough) |
 | Did they vote for the same thing? | yes | Only final votes (`EXTERNALIZE`) count: for the right ledger, all for one value |
 | Did they check the transactions themselves? | **no** | Stellar Core sends a final vote only after it has. The guest cannot see which software a validator runs |
 | Was consensus reached properly? | **no** | The guest does not see the earlier rounds of voting, or whether other validators agreed on something else. **This is not a full check of the Stellar Consensus Protocol** |
@@ -37,7 +39,7 @@ To make a false mainnet ledger pass under the quorum set below, somebody needs t
 
 A journal names its network and its quorum set by hash. Compare both with values you approved. Anyone can invent validators, have them sign a ledger that never existed, and get a valid proof of it. That proof has another `quorum_set_hash`, and nothing else gives it away. A test does this up to the journal, without a proof (`shows_who_signed_when_the_validators_are_invented`).
 
-**No contract of ours checks these two fields yet.** The consumer on testnet accepts only the small guest from Milestone 1. It must not be created with the Stellar guest's image ID until it does.
+**No contract of ours checks these two fields yet.** The consumer on testnet accepts only the small guest from Milestone 1. It must not be created with the image ID of the Stellar guest or the price guest: it would record their journals without looking at who signed.
 
 ## The quorum sets in this repository
 
@@ -53,6 +55,19 @@ They come from the example settings that the Stellar Development Foundation publ
 
 The ten organisations on mainnet, by the domain each one uses: lobstr.co, moneygram.com, publicnode.org, stellar.blockdaemon.com, stellar.creit.tech, stellar.validator.range.org, stellar.withobsrvr.com, www.franklintempleton.com, www.stellar.org and www.ylds.com.
 
+### Why fourteen signatures are not always enough
+
+Mainnet's quorum set has two levels. An organisation counts when 2 of its 3 validators sign, and 7 of the 10 organisations have to count. So 14 signatures are the fewest that can be enough, but only two each from seven organisations. The test data has the real votes of all 30 validators, and `crates/stellar-archive/tests/quorum.rs` tries them:
+
+| Validators who sign, per organisation | Signatures | Enough? |
+|---|---|---|
+| 2 2 2 2 2 2 2 0 0 0 | 14 | yes |
+| 2 2 2 2 2 2 1 1 1 1 | 16 | no: six organisations |
+| 3 3 3 3 3 3 0 0 0 0 | 18 | no: six organisations |
+| 3 3 3 3 3 3 1 1 1 1 | 22 | no: still six |
+
+Both thresholds follow from the foundation's settings: Stellar Core works them out from the list of organisations (`generateQuorumSet` in its `Config.cpp`), as a majority of an organisation's validators and as more than two thirds of the organisations. The result is confirmed by the validators themselves. Each vote names the hash of the voter's own quorum set, all 30 name the hash in the table above, and the archive holds the quorum set with that hash. It is the same as ours.
+
 ## When something changes
 
 - **Who picks the checkpoint?** Whoever runs the host picks the ledgers. The checkpoint is the hash of the last one, and it counts only because of the signatures. We do not hand out checkpoints.
@@ -64,7 +79,7 @@ The ten organisations on mainnet, by the domain each one uses: lobstr.co, moneyg
 - **The signed ledger has no transactions.** Then the archives leave out its transaction set, which the guest needs. Protocol 30 also lets validators agree on a ledger without such a set (`EMPTY_TX_SET_MS`), and the guest refuses that, because we have not seen a real one to test with. In both cases the range can end one ledger later instead.
 - **Testnet is wiped.** This happens a few times a year, and the new testnet has the same passphrase. One ledger number can then have two histories, both properly signed. Mainnet does not have this problem.
 
-## The journal
+## The journal of the Stellar guest, version 1
 
 108 bytes, with no gaps. Numbers are big-endian. A contract hashes these bytes with SHA-256 to get the journal digest that the proof commits to.
 
@@ -78,3 +93,5 @@ The ten organisations on mainnet, by the domain each one uses: lobstr.co, moneyg
 | 104 to 107 | `end_ledger` | the last ledger, included |
 
 There is no separate label for the format: the image ID says which program wrote it, and the version says how. An empty range cannot be written, because the guest refuses it.
+
+The price guest writes [version 2](prices.md#the-journal-version-2), which goes on after these fields.
