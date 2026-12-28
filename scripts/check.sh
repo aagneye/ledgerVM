@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:$PATH"
 
-docker info >/dev/null 2>&1 || { echo "Docker is not running"; exit 1; }
+docker info >/dev/null 2>&1 || { echo "Docker is not running, or this user may not use it"; exit 1; }
 
 echo "== host, shared crate and guest (the guest is built in Docker)"
 cargo fmt --all --check

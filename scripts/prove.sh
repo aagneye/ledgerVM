@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$HOME/.risc0/bin:/usr/local/cuda/bin:$PATH"
 
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "proofs can only be made on x86_64 Linux"; exit 1; }
-docker info >/dev/null 2>&1 || { echo "Docker is not running"; exit 1; }
+docker info >/dev/null 2>&1 || { echo "Docker is not running, or this user may not use it"; exit 1; }
 
 if [ ${#features[@]} -eq 0 ]; then
   # On the CPU the last step runs in this image, which RISC Zero looks up by its

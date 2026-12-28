@@ -10,6 +10,8 @@ cargo run --release -p ledgervm -- verify proofs/milestone-2/proof.json
 
 It prints `VALID`, or `REFUSED` and the reason. The verifier settings are built into the program, and it accepts proofs only of the guest named in `methods/IMAGE_ID`. Nothing in the file can change either.
 
+If the build fails on Windows with an error about `_Unwind_Resume`, an old MinGW comes first on `PATH`. Take it off `PATH` and try again.
+
 To check what the proof says, compute the journal yourself and compare it with the one printed:
 
 ```bash
@@ -21,18 +23,18 @@ To check what the proof says, compute the journal yourself and compare it with t
 Only on x86_64 Linux: RISC Zero's Groth16 prover does not run on Apple Silicon. Docker must be running, because the guest is built in a container.
 
 ```bash
-sudo ./scripts/setup-linux.sh                       # once
+./scripts/setup-linux.sh                            # once
 ./scripts/prove.sh my-payload.txt my-proof.json
 ```
 
 On an NVIDIA GPU, with the driver and the CUDA toolkit already installed:
 
 ```bash
-sudo ./scripts/setup-linux.sh --gpu                 # once
+./scripts/setup-linux.sh --gpu                      # once
 ./scripts/prove.sh --gpu my-payload.txt my-proof.json
 ```
 
-Run the setup as the user who will make proofs: it puts Rust and the RISC Zero tools in that user's home folder.
+Run the setup as the user who will make proofs, without `sudo`. It puts Rust and the RISC Zero tools in that user's home folder, and asks for `sudo` itself to install system packages. The same user must be allowed to use Docker.
 
 The first GPU build compiles RISC Zero's GPU code for the card in that machine, which is slow. Later builds reuse it.
 
