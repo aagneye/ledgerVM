@@ -5,5 +5,13 @@ edition = "2021"
 
 [dependencies]
 anyhow = "1"
+sha2 = "0.10.9"
+stellar-auth = { path = "../stellar-auth" }
 # Stellar's own types. 30.0.0 is the first release that can read protocol 30 ledgers.
-stellar-xdr = { version = "=30.0.0", default-features = false, features = ["std"] }
+# With "serde" it reads a quorum set written as JSON.
+stellar-xdr = { version = "=30.0.0", default-features = false, features = ["std", "serde"] }
+
+[dev-dependencies]
+hex = "0.4"
+ledger-vm-core = { path = "../ledger-vm-core" }
+serde_json = "1"
