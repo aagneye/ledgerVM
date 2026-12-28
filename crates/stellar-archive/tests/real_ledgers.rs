@@ -28,3 +28,28 @@ fn takes_no_more_votes_than_needed() {
         }
     }
 }
+
+#[test]
+fn refuses_every_attack_on_real_evidence() {
+    for network in ["testnet", "pubnet"] {
+        let (input, _) = real::ledgers(network);
+        for attack in real::attacks(&input) {
+            assert_eq!(
+                check(&attack.input),
+                Err(attack.refusal),
+                "{network}: {}",
+                attack.name
+            );
+        }
+    }
+}
+
+#[test]
+fn refuses_a_change_to_any_byte() {
+    let (mut input, _) = real::ledgers("testnet");
+    for at in 0..input.len() {
+        input[at] ^= 1;
+        assert!(check(&input).is_err(), "byte {at} can be changed");
+        input[at] ^= 1;
+    }
+}
