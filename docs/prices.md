@@ -120,7 +120,7 @@ A valid proof says that the calculation is right. It does not say that the price
 7. That the TWAP and the VWAP are not far apart. Only this protects the TWAP from a tiny trade, and what it allows is how far such a trade can move it.
 8. That neither price is 0.
 
-No contract does this yet.
+[`contracts/price_consumer`](price-consumer.md) checks all of them.
 
 ## How somebody could still get a wrong price
 

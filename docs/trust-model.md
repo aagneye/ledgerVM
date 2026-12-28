@@ -39,7 +39,7 @@ To make a false mainnet ledger pass under the quorum set below, somebody needs t
 
 A journal names its network and its quorum set by hash. Compare both with values you approved. Anyone can invent validators, have them sign a ledger that never existed, and get a valid proof of it. That proof has another `quorum_set_hash`, and nothing else gives it away. A test does this up to the journal, without a proof (`shows_who_signed_when_the_validators_are_invented`).
 
-**No contract of ours checks these two fields yet.** The consumer on testnet accepts only the small guest from Milestone 1. It must not be created with the image ID of the Stellar guest or the price guest: it would record their journals without looking at who signed.
+[`contracts/price_consumer`](price-consumer.md) compares both with values fixed when it is created. The older `contracts/consumer_twap` does not. It accepts only the small guest from Milestone 1, and must not be created with the image ID of the Stellar guest or the price guest: it would record their journals without looking at who signed.
 
 ## The quorum sets in this repository
 
