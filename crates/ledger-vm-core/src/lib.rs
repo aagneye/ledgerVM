@@ -4,6 +4,10 @@
 #[cfg(test)]
 extern crate std;
 
+mod journal;
+
+pub use journal::{Journal, JournalError};
+
 /// Largest payload the guest accepts, in bytes.
 pub const MAX_PAYLOAD: usize = 1 << 20;
 
