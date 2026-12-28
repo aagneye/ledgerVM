@@ -12,8 +12,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 export STELLAR_NETWORK=testnet STELLAR_ACCOUNT=ledgervm-demo
-# If both are set, the Stellar CLI uses them instead of the network named above.
-unset STELLAR_RPC_URL STELLAR_NETWORK_PASSPHRASE
+# The CLI would also take these from older variables (SOROBAN_RPC_URL) or a .env file, and send
+# everything to another network than the one named above.
+export STELLAR_RPC_URL=https://soroban-testnet.stellar.org
+export STELLAR_NETWORK_PASSPHRASE='Test SDF Network ; September 2015'
 explorer=https://stellar.expert/explorer/testnet
 
 # --quiet also hides the reason when a command fails.
