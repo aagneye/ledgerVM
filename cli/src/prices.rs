@@ -1,12 +1,16 @@
-//! Shows what a journal of the price guest says.
+//! Shows what a journal of the price guest says, and what a contract has to compare it with.
 
+use anyhow::{anyhow, Context, Result};
 use price_journal::{AssetId, PriceJournal};
+use serde_json::{json, Value};
 use stellar_strkey::ed25519::PublicKey;
 
 /// A Stellar network, and the validators this project trusts there. `docs/trust-model.md` says
 /// where the list comes from. Both values are hashes, in hex.
 struct Network {
     name: &'static str,
+    /// What Stellar's own tools call it.
+    short_name: &'static str,
     id: &'static str,
     quorum_set_hash: &'static str,
 }
@@ -14,11 +18,13 @@ struct Network {
 const NETWORKS: [Network; 2] = [
     Network {
         name: "testnet",
+        short_name: "testnet",
         id: "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
         quorum_set_hash: "59d361aef699a1ca165dfcea7ebdedf8f9889c35cf76b35cfcb173cd72a2d669",
     },
     Network {
         name: "mainnet",
+        short_name: "pubnet",
         id: "7ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979",
         quorum_set_hash: "040355b75766e6799d1ef69ce03f114530a06d922dd64b5e885da907a453841d",
     },
@@ -33,6 +39,27 @@ pub fn trusted_network(journal: &PriceJournal) -> Option<&'static str> {
             && network.quorum_set_hash == hex::encode(journal.quorum_set_hash)
     })?;
     Some(trusted.name)
+}
+
+/// The settings of a price contract that say whom and what it trusts. They come from this
+/// repository, never from a proof: a contract set up from a forged journal would accept it.
+pub fn settings(image_id: &str, network: &str, base: &str, quote: &str) -> Result<Value> {
+    let network = NETWORKS
+        .iter()
+        .find(|known| known.short_name == network)
+        .context("the network is testnet or pubnet")?;
+    let id = |name: &str| {
+        let id = sdex_prices::asset(name)
+            .map_err(|_| anyhow!("{name} is not an asset: write native, or CODE:ISSUER"))?;
+        anyhow::Ok(hex::encode(id))
+    };
+    Ok(json!({
+        "image_id": image_id,
+        "network_id": network.id,
+        "quorum_set_hash": network.quorum_set_hash,
+        "base": id(base)?,
+        "quote": id(quote)?,
+    }))
 }
 
 pub fn print(network: &str, journal: &PriceJournal) {
@@ -112,6 +139,34 @@ mod tests {
             ..mainnet
         };
         assert_eq!(trusted_network(&mixed), None);
+    }
+
+    /// The journals were not used to make the settings, so this compares two sources.
+    #[test]
+    fn settings_fit_the_journals_of_real_ledgers() {
+        for (network, quote) in [
+            (
+                "testnet",
+                "USDC:GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU",
+            ),
+            (
+                "pubnet",
+                "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            ),
+        ] {
+            let journal = journal(network);
+            let settings = settings("00", network, "native", quote).unwrap();
+            for (name, bytes) in [
+                ("network_id", &journal.network_id[..]),
+                ("quorum_set_hash", &journal.quorum_set_hash),
+                ("base", &journal.base),
+                ("quote", &journal.quote),
+            ] {
+                assert_eq!(settings[name], hex::encode(bytes), "{network} {name}");
+            }
+        }
+        assert!(settings("00", "mainnet2", "native", "native").is_err());
+        assert!(settings("00", "testnet", "native", "USDC").is_err());
     }
 
     #[test]

@@ -1,5 +1,5 @@
-//! Checks a LedgerVM proof file. It needs no keys, no network and no Docker,
-//! and it cannot make a proof.
+//! Checks a LedgerVM proof file, and prints the settings for a contract that accepts such
+//! proofs. It needs no keys, no network and no Docker, and it cannot make a proof.
 
 use std::fs;
 
@@ -76,6 +76,13 @@ fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["verify", path] => verify(path),
-        _ => bail!("usage: ledgervm verify <proof.json>"),
+        ["settings", network, base, quote] => {
+            let image_id = GUESTS[1].1.trim();
+            println!("{}", prices::settings(image_id, network, base, quote)?);
+            Ok(())
+        }
+        _ => bail!(
+            "usage: ledgervm verify <proof.json>\n       ledgervm settings <testnet|pubnet> <base> <quote>"
+        ),
     }
 }
