@@ -2,13 +2,13 @@
 
 use consumer_twap::{Accepted, ConsumerTwap, ConsumerTwapClient, Error};
 use groth16_verifier::{RiscZeroGroth16Verifier, RiscZeroGroth16VerifierClient};
-use risc0_interface::{ReceiptClaim, VerifierError};
+use risc0_interface::{Receipt, ReceiptClaim, VerifierError};
 use soroban_sdk::{
-    contract, contractimpl,
+    contract, contractimpl, contracttype,
     crypto::bn254::Fr,
     map, symbol_short,
-    testutils::{Events, Ledger},
-    vec, Address, Bytes, BytesN, Env, Event, IntoVal, InvokeError, Symbol,
+    testutils::{Address as _, Events, Ledger},
+    vec, Address, Bytes, BytesN, Env, Event, IntoVal, InvokeError, Symbol, Val,
 };
 
 /// Two proofs of the same run. Groth16 proofs contain random numbers, so they differ.
@@ -184,23 +184,61 @@ fn refuses_a_proof_of_another_program() {
     }
 }
 
-/// Stands in for the verifier, and answers without saying yes.
+/// Stands in for the verifier, and gives the answer it was created with.
 #[contract]
-struct SaysFalse;
+struct StandIn;
+
+#[contracttype]
+#[derive(Clone, Copy, Debug)]
+enum Answer {
+    Nothing,
+    False,
+    True,
+    UnknownError,
+    Stop,
+}
 
 #[contractimpl]
-impl SaysFalse {
-    pub fn verify(_: Env, _seal: Bytes, _image_id: BytesN<32>, _journal: BytesN<32>) -> bool {
-        false
+impl StandIn {
+    pub fn __constructor(env: Env, answer: Answer) {
+        env.storage().instance().set(&0, &answer);
+    }
+
+    pub fn verify(env: Env, _seal: Bytes, _image_id: BytesN<32>, _journal: BytesN<32>) -> Val {
+        match env.storage().instance().get(&0).unwrap() {
+            Answer::Nothing => ().into_val(&env),
+            Answer::False => false.into_val(&env),
+            Answer::True => true.into_val(&env),
+            Answer::UnknownError => soroban_sdk::Error::from_contract_error(99).into_val(&env),
+            Answer::Stop => panic!("stopped"),
+        }
     }
 }
 
+/// Nethermind's issue #22 is about callers that drop the verifier's answer.
 #[test]
-fn refuses_when_the_verifier_does_not_say_yes() {
+fn records_only_when_the_verifier_says_a_plain_yes() {
     let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
     let env = Env::default();
-    let consumer = deploy_with(&env, &env.register(SaysFalse, ()), &image_id());
-    assert_eq!(submit(&consumer, &seal, &journal), Err(Error::InvalidProof));
+    let ask = |verifier: &Address| {
+        let consumer = deploy_with(&env, verifier, &image_id());
+        let answer = submit(&consumer, &seal, &journal);
+        assert_eq!(accepted_at(&consumer, &journal).is_some(), answer.is_ok());
+        answer
+    };
+    // The verifier says yes by returning nothing.
+    assert_eq!(ask(&env.register(StandIn, (Answer::Nothing,))), Ok(()));
+    for answer in [
+        Answer::False,
+        Answer::True,
+        Answer::UnknownError,
+        Answer::Stop,
+    ] {
+        let verifier = env.register(StandIn, (answer,));
+        assert_eq!(ask(&verifier), Err(Error::InvalidProof), "{answer:?}");
+    }
+    let no_contract = Address::generate(&env);
+    assert_eq!(ask(&no_contract), Err(Error::InvalidProof));
 }
 
 #[test]
@@ -379,4 +417,41 @@ fn a_proof_needs_the_control_id_read_from_its_last_byte() {
     let settings: serde_json::Value = serde_json::from_str(settings).unwrap();
     let ours = settings["bn254_control_id"].as_str().unwrap();
     assert_eq!(bytes(ours), reversed(&as_written));
+}
+
+/// The verifier can be asked in three ways. To a wrong proof `verify_proof` answers `false`,
+/// not an error, so a caller has to read that answer.
+#[test]
+fn no_way_to_ask_the_verifier_accepts_a_fake() {
+    let env = Env::default();
+    let verifier = env.register(RiscZeroGroth16Verifier, ());
+    let verifier = RiscZeroGroth16VerifierClient::new(&env, &verifier);
+    let control_id = reversed(&bytes(CONTROL_ID));
+    let accepted = |seal: &[u8], program: &[u8], digest: &[u8]| {
+        let (program, digest) = (bytes32(&env, program), bytes32(&env, digest));
+        let claim = ReceiptClaim::new(&env, program.clone(), digest.clone()).digest(&env);
+        let receipt = Receipt {
+            seal: Bytes::from_slice(&env, seal),
+            claim_digest: claim.clone(),
+        };
+        [
+            verifier.try_verify(&receipt.seal, &program, &digest) == Ok(Ok(())),
+            verifier.try_verify_integrity(&receipt) == Ok(Ok(())),
+            verify_proof(&verifier, seal, &claim, &control_id) == Ok(true),
+        ]
+    };
+
+    let (seal, digest) = (field(PROOF, "seal"), field(PROOF, "journal_digest"));
+    let program = image_id();
+    assert_eq!(accepted(&seal, &program, &digest), [true; 3]);
+
+    let mut off_the_curve = seal.clone();
+    off_the_curve[67] ^= 1;
+    let swapped = [&seal[..4], &seal[196..], &seal[68..196], &seal[4..68]].concat();
+    let zeros = [&seal[..4], &[0; 256]].concat();
+    for fake in [&off_the_curve, &swapped, &zeros] {
+        assert_eq!(accepted(fake, &program, &digest), [false; 3]);
+    }
+    assert_eq!(accepted(&seal, &reversed(&program), &digest), [false; 3]);
+    assert_eq!(accepted(&seal, &program, &reversed(&digest)), [false; 3]);
 }
