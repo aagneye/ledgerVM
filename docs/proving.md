@@ -53,7 +53,7 @@ This writes three files into the folder `my-proof`, one after the other:
 | `stark.json` | The proof as RISC Zero makes it first. It takes nearly all of the time, and no contract can check it |
 | `proof.json` | The Groth16 proof made from that one, small enough for a contract |
 
-`--gpu` works here too. If the run is interrupted, start the same command again: it goes on after the last finished file, and never overwrites a proof. It refuses a folder that holds the files of another request. An unfinished file ends in `.unfinished` and can be deleted.
+`--gpu` works here too. If the run is interrupted, start the same command again: it goes on after the last finished file, and never overwrites a proof. It refuses a folder that holds the files of another request. Bad ledgers are refused before anything is written. An unfinished file ends in `.unfinished` and can be deleted.
 
 On a CPU the first step can run out of memory. `LEDGERVM_SEGMENT_PO2=19` halves the size of the pieces a run is proved in, and `18` halves it again. That takes longer and gives the same result.
 

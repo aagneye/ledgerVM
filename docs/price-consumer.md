@@ -88,7 +88,7 @@ They are given once, as one `Config`. These are our suggestions for the price of
 
 The 800 quarter hours are those from 20 to 28 December 2026, from Horizon's trade statistics. That is eight days of one market. Look at your own pair before you choose.
 
-**The two times are a guess until a proof has been made and timed.** If a proof takes too long for one hour, raise `max_age_ms`, and do not shorten the average to save time.
+**One hour is too short for the laptop we proved on.** It needed 24 minutes for four testnet ledgers, and a quarter of an hour of mainnet is about 180 much fuller ones. A faster prover has not been measured. If a proof takes too long, raise `max_age_ms`, and do not shorten the average to save time.
 
 What a limit costs: if it is too strict, prices are refused and the last one gets too old. Then `fresh_price()` and `lastprice()` stop answering. For a lending contract that is better than a wrong price, but it has to be ready for it.
 
@@ -156,37 +156,24 @@ Nobody outside the project has audited it.
 
 ## Creating one
 
-**The `stellar` commands have not been run yet.** They are for testnet, with the test USDC from `test-data/testnet`. They need Rust, the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) and an account with test money, here named `me`. The verifier is the one from [Milestone 3](milestone-3.md), which is on testnet already.
-
-The first command builds all three contracts. Do not build this one alone with `-p`: that turns on other features of the libraries and gives other bytes.
+`scripts/price-on-stellar.sh` creates the verifier and this contract, offers it five changed copies of a proof, then the real one, and reads the price back. It needs Rust and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli). [end-to-end.md](end-to-end.md) shows the whole way there and lists every setting.
 
 ```bash
-cargo build --release --locked --target wasm32v1-none --manifest-path contracts/Cargo.toml
-
-stellar contract deploy --network testnet --source-account me \
-  --wasm contracts/target/wasm32v1-none/release/price_consumer.wasm \
-  -- --config '{
-    "verifier": "CAVDVLHDAO7R2XP3THQMZ6TXKYU7WT7PWQKDKB4R36MISEYLA2WY75IM",
-    "image_id": "e70c5bca23e571e18a138f2b9c3b50d21af462ec499782ccf82d8e41263d0ddc",
-    "network_id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
-    "quorum_set_hash": "59d361aef699a1ca165dfcea7ebdedf8f9889c35cf76b35cfcb173cd72a2d669",
-    "base": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "quote": "00000001555344430000000000000000b22dd6818f64990662eadae0897ec5c87745f56edb6c4f8c906694ebb5c3357f",
-    "max_age_ms": 3600000,
-    "min_duration_ms": 10000,
-    "min_base_volume": "10000000",
-    "max_deviation_bps": 100
-  }'
+stellar container start local     # a Stellar network of your own, in Docker
+./scripts/price-on-stellar.sh local testnet native \
+  USDC:GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU \
+  proofs/milestone-6/testnet-6473657-6473660/proof.json
 ```
 
-The low limits are for testnet only: few people trade there. Then, with a proof and with the address that the second command printed:
+With `testnet` as the first word it does the same on Stellar's public test network. **Its limits are far too loose for real use**, so that a saved proof still passes in years. The table above has better ones, and end-to-end.md says how to set them.
+
+The settings that say whom the contract trusts come from this repository and not from the proof:
 
 ```bash
-stellar contract invoke --network testnet --source-account me --id "$contract" -- \
-  submit --seal "$seal" --journal "$journal"
-
-stellar contract invoke --network testnet --source-account me --id "$contract" --send no -- \
-  fresh_price
+cargo run --release --locked -p ledgervm -- settings pubnet native \
+  USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN
 ```
+
+The script builds the contracts with `stellar contract build`. That leaves the path of your folder out of the files, so its hashes differ from those of `cargo build`, but they are the same in every folder.
 
 Compare `config` with what you meant before anyone reads a price from it: nothing can be corrected later.
