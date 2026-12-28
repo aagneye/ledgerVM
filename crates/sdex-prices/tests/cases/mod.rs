@@ -19,12 +19,12 @@ use stellar_xdr::{
 
 #[allow(dead_code)] // Only some of its functions are used here.
 #[path = "../../../stellar-auth/tests/made_up/mod.rs"]
-mod made_up;
+pub mod made_up;
 #[path = "../../../stellar-archive/tests/real/mod.rs"]
 mod real;
 #[allow(dead_code)]
 #[path = "../results/mod.rs"]
-mod results;
+pub mod results;
 
 use made_up::LEDGER;
 use results::*;
