@@ -3,9 +3,9 @@
 # sends four fakes, the real proof, and the same result a second time. Each is a real
 # transaction that anyone can look up. It stops if any answer is not the expected one.
 #
-# Needs Rust and the Stellar CLI (tested with 30.1.0), and takes about two minutes. The
-# first run creates a throwaway key named ledgervm-demo with free test money. The Stellar
-# CLI keeps it in its own folder, outside this repository.
+# Needs Rust and the Stellar CLI (tested with 30.1.0), and takes a few minutes, mostly for
+# the first build. The first run creates a throwaway key named ledgervm-demo, and each run
+# asks for free test money. The Stellar CLI keeps the key outside this repository.
 #
 #   ./scripts/testnet-demo.sh
 set -euo pipefail
