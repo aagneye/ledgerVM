@@ -12,12 +12,17 @@ The guest is built inside RISC Zero's builder image, so the same source should g
 
 A test fails if a build gives any other image ID. Changing the guest or `crates/ledger-vm-core` changes the ID: check why, then record the new one.
 
-Checked on one Windows laptop (WSL2): two clean builds, from different folders and with an empty build cache, gave the same ID. No second machine has built it yet.
+Checked on two machines, which gave the same ID:
+
+- a Windows laptop (WSL2, Ubuntu 24.04): two clean builds, from different folders and with an empty build cache
+- an Azure server (Ubuntu 22.04, AMD EPYC): one clean build
+
+Both are x86_64. No Mac has built it yet.
 
 ## Ubuntu x86_64, including WSL2
 
 ```bash
-./scripts/setup-linux.sh   # once, as root
+./scripts/setup-linux.sh   # once; asks for sudo to install packages
 ./scripts/check.sh
 ```
 
