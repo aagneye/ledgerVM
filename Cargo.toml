@@ -11,3 +11,10 @@ members = [
 ]
 # Each of these is its own workspace, with its own lockfile and target.
 exclude = ["methods/guest", "contracts", "experiments"]
+
+# Without this, tests that check signatures and hash real ledgers take minutes.
+[profile.dev.package]
+curve25519-dalek.opt-level = 3
+ed25519-dalek.opt-level = 3
+sha2.opt-level = 3
+stellar-xdr.opt-level = 3
