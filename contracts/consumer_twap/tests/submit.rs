@@ -70,6 +70,18 @@ fn accepted_at(consumer: &ConsumerTwapClient, journal: &[u8]) -> Option<u32> {
     consumer.accepted_at(&Bytes::from_slice(&consumer.env, journal))
 }
 
+/// Checks that the contract published this journal, and worked out the digest that comes
+/// with it.
+fn assert_published(consumer: &ConsumerTwapClient, example: &str) {
+    let env = &consumer.env;
+    let digest: [u8; 32] = field(example, "journal_digest").try_into().unwrap();
+    let event = Accepted {
+        journal_digest: BytesN::from_array(env, &digest),
+        journal: Bytes::from_slice(env, &field(example, "journal")),
+    };
+    assert_eq!(env.events().all(), [event.to_xdr(env, &consumer.address)]);
+}
+
 #[test]
 fn accepts_the_real_proof_and_records_it() {
     let (seal, journal) = (field(PROOF, "seal"), field(PROOF, "journal"));
@@ -81,12 +93,7 @@ fn accepts_the_real_proof_and_records_it() {
     assert_eq!(submit(&consumer, &seal, &journal), Ok(()));
 
     // The digest the contract worked out is the one the prover's Rust code did.
-    let digest: [u8; 32] = field(PROOF, "journal_digest").try_into().unwrap();
-    let event = Accepted {
-        journal_digest: BytesN::from_array(env, &digest),
-        journal: Bytes::from_slice(env, &journal),
-    };
-    assert_eq!(env.events().all(), [event.to_xdr(env, &consumer.address)]);
+    assert_published(&consumer, PROOF);
     assert_eq!(accepted_at(&consumer, &journal), Some(1234));
 }
 
@@ -239,6 +246,23 @@ fn records_only_when_the_verifier_says_a_plain_yes() {
     }
     let no_contract = Address::generate(&env);
     assert_eq!(ask(&no_contract), Err(Error::InvalidProof));
+}
+
+/// The journals that `ledger-vm-core` is tested with. There is no proof of one yet, so a
+/// stand-in for the verifier says yes. The contract does not read them, it hashes them.
+#[test]
+fn gives_a_stellar_journal_the_documented_digest() {
+    for example in [
+        include_str!("../../../test-data/testnet/journal.json"),
+        include_str!("../../../test-data/pubnet/journal.json"),
+    ] {
+        let env = Env::default();
+        let verifier = env.register(StandIn, (Answer::Nothing,));
+        let consumer = deploy_with(&env, &verifier, &image_id());
+        let (seal, journal) = (field(PROOF, "seal"), field(example, "journal"));
+        assert_eq!(submit(&consumer, &seal, &journal), Ok(()));
+        assert_published(&consumer, example);
+    }
 }
 
 #[test]
