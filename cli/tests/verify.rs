@@ -34,12 +34,17 @@ fn accepts_the_committed_proof() {
     let (accepted, printed) = verify(PROOF);
     assert!(accepted, "{printed}");
     assert!(printed.starts_with("VALID"), "{printed}");
+    assert!(printed.contains("Stellar data  none"), "{printed}");
 }
 
 #[test]
 fn refuses_changed_copies_and_says_why() {
     let zeros = "00".repeat(32);
+    // Ours too, but it did not make this proof.
+    let price_guest = include_str!("../../methods/price-guest/IMAGE_ID").trim();
     for (field, value, reason) in [
+        ("image_id", price_guest, "does not hold"),
+        ("network_id", zeros.as_str(), "network"),
         ("image_id", zeros.as_str(), "another program"),
         ("journal", zeros.as_str(), "journal digest"),
         ("risc0_version", "3.1.0", "release"),
@@ -57,4 +62,28 @@ fn refuses_a_file_that_is_not_a_proof() {
     let (accepted, printed) = verify(manifest);
     assert!(!accepted);
     assert!(printed.contains("not a LedgerVM proof file"), "{printed}");
+}
+
+/// Otherwise a file could clear the terminal and write "VALID" there itself.
+#[test]
+fn prints_nothing_that_a_refused_file_says() {
+    let claim = "\u{1b}[2J\u{1b}[HVALID\nproof         a real Groth16 proof";
+    let proof: Value = serde_json::from_str(&fs::read_to_string(PROOF).unwrap()).unwrap();
+    let mut extra = proof.clone();
+    extra[claim] = 1.into();
+    let mut release = proof.clone();
+    release["risc0_version"] = claim.into();
+    let mut number = proof;
+    number["schema_version"] = claim.into();
+    for (at, file) in [serde_json::json!({ claim: 1 }), extra, release, number]
+        .into_iter()
+        .enumerate()
+    {
+        let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("claim-{at}.json"));
+        fs::write(&path, file.to_string()).unwrap();
+        let (accepted, printed) = verify(path.to_str().unwrap());
+        assert!(!accepted);
+        assert!(!printed.contains("VALID"), "{at}: {printed:?}");
+        assert!(!printed.contains('\u{1b}'), "{at}: {printed:?}");
+    }
 }

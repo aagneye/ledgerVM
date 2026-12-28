@@ -6,5 +6,7 @@ edition = "2021"
 [dependencies]
 anyhow = "1"
 hex = "0.4"
+price-journal = { path = "../crates/price-journal" }
 proof-artifact = { path = "../crates/proof-artifact" }
 serde_json = "1"
+stellar-strkey = "1"

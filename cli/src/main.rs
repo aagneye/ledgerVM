@@ -3,27 +3,71 @@
 
 use std::fs;
 
-use anyhow::{bail, Context, Result};
-use proof_artifact::Artifact;
+use anyhow::{anyhow, bail, Context, Result};
+use price_journal::PriceJournal;
+use proof_artifact::{Artifact, Stark};
 
-/// The image ID of the guest in this repository.
-const GUEST: &str = include_str!("../../methods/IMAGE_ID");
+mod prices;
+
+/// The guests in this repository whose proofs count, and the file that records each image ID.
+const GUESTS: [(&str, &str); 2] = [
+    ("methods/IMAGE_ID", include_str!("../../methods/IMAGE_ID")),
+    (
+        "methods/price-guest/IMAGE_ID",
+        include_str!("../../methods/price-guest/IMAGE_ID"),
+    ),
+];
+
+/// Which of our guests a file says it is about. The proof then has to show it.
+fn guest(claimed: [u8; 32]) -> Result<([u8; 32], &'static str)> {
+    for (name, recorded) in GUESTS {
+        let mut image_id = [0; 32];
+        hex::decode_to_slice(recorded.trim(), &mut image_id)?;
+        if image_id == claimed {
+            return Ok((image_id, name));
+        }
+    }
+    bail!("REFUSED: a proof of another program");
+}
 
 fn verify(path: &str) -> Result<()> {
     let file = fs::read_to_string(path).with_context(|| format!("cannot read {path}"))?;
-    let proof: Artifact = serde_json::from_str(&file).context("not a LedgerVM proof file")?;
-    let mut guest = [0; 32];
-    hex::decode_to_slice(GUEST.trim(), &mut guest)?;
-    proof.verify(guest).context("REFUSED")?;
+    let (kind, image_id, name, journal) = if let Ok(proof) = serde_json::from_str::<Artifact>(&file)
+    {
+        let (image_id, name) = guest(proof.image_id)?;
+        proof.verify(image_id).context("REFUSED")?;
+        let seal = hex::encode(proof.selector);
+        let kind = format!("a real Groth16 proof, seal 0x{seal}");
+        (kind, image_id, name, proof.journal)
+    } else {
+        // Not the error's own text: it repeats names from the file, and a file could use that to
+        // clear the terminal and write "VALID" there itself.
+        let stark: Stark = serde_json::from_str(&file).map_err(|error| {
+            let (line, column) = (error.line(), error.column());
+            anyhow!("not a LedgerVM proof file (line {line}, column {column})")
+        })?;
+        let (image_id, name) = guest(stark.image_id)?;
+        let receipt = stark.verify(image_id).context("REFUSED")?;
+        let kind = "a real STARK proof, which no contract can check".to_owned();
+        (kind, image_id, name, receipt.journal.bytes)
+    };
+    let prices = match PriceJournal::decode(&journal) {
+        Ok(prices) => {
+            let network = prices::trusted_network(&prices)
+                .context("REFUSED: signed by validators that this project does not trust")?;
+            Some((network, prices))
+        }
+        Err(_) => None,
+    };
 
     println!("VALID");
-    println!(
-        "proof         a real Groth16 proof, seal 0x{}",
-        hex::encode(proof.selector)
-    );
-    println!("guest         {} (methods/IMAGE_ID)", GUEST.trim());
-    println!("journal       {}", hex::encode(&proof.journal));
-    println!("Stellar data  none: this guest only hashes its input");
+    println!("proof         {kind}");
+    println!("guest         {} ({name})", hex::encode(image_id));
+    println!("journal       {}", hex::encode(&journal));
+    match prices {
+        Some((network, prices)) => prices::print(network, &prices),
+        None => println!("Stellar data  none: this guest only hashes its input"),
+    }
     println!("on chain      not checked by this command");
     Ok(())
 }

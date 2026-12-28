@@ -2288,8 +2288,10 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "hex",
+ "price-journal",
  "proof-artifact",
  "serde_json",
+ "stellar-strkey",
 ]
 
 [[package]]
