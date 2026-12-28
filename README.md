@@ -2,11 +2,14 @@
 
 Verifiable computation over Stellar ledger data. Rust runs off-chain inside a RISC Zero zkVM, a Groth16 proof shows it ran correctly, and a Soroban contract checks that proof.
 
-A proof shows that an approved program ran over the inputs it was given. It does not show that the inputs are real Stellar data. LedgerVM has to check that separately, inside the program.
+A proof shows that an approved program ran over the inputs it was given. It does not show that the inputs are real Stellar data, so LedgerVM checks that inside the program: against the validators' signatures, not by trusting a server. [docs/trust-model.md](docs/trust-model.md) says how, and whom you still have to trust.
 
 ## Status (28 December 2026)
 
-Milestone 3 of 8: a contract on Stellar's test network accepts a real Groth16 proof of a tiny guest, and refuses fakes. The guest only hashes its input. Nothing reads Stellar data yet.
+Milestone 4 of 8. Two parts work, but they are not joined yet:
+
+- A contract on Stellar's test network accepts a real Groth16 proof of a tiny guest, and refuses fakes. That guest only hashes its input.
+- A second guest checks real ledgers of testnet and mainnet. It runs in the zkVM, but no proof of it has been made and no contract accepts it.
 
 | # | Goal | State |
 |---|---|---|
@@ -14,7 +17,7 @@ Milestone 3 of 8: a contract on Stellar's test network accepts a real Groth16 pr
 | 1 | Pinned toolchains and a tiny guest with a fixed image ID | [done](docs/milestone-1.md); two machines give the same ID |
 | 2 | One real Groth16 proof, checked on a second machine | [done](docs/milestone-2.md); not checked on a Mac yet |
 | 3 | Fixed verifier and a small consumer contract on testnet | [done](docs/milestone-3.md); not audited |
-| 4 | Stellar ledger data checked inside the guest | |
+| 4 | Stellar ledger data checked inside the guest | [done](docs/milestone-4.md), as a run without a proof |
 | 5 | Trades taken from that data, with TWAP and VWAP | |
 | 6 | One full run, from real ledgers to a contract | |
 | 7 | Attack tests, command-line verifier, documents | |
@@ -61,13 +64,18 @@ The first run downloads RISC Zero's guest builder image (1.7 GB). See [docs/gues
 
 | Folder | What it holds |
 |---|---|
-| `crates/ledger-vm-core` | The input format the guest and host share |
+| `crates/ledger-vm-core` | The tiny guest's input format, and the journal of the Stellar guest |
+| `crates/stellar-auth` | Every check on Stellar's ledgers. Runs in the Stellar guest, and anywhere else |
+| `crates/stellar-archive` | Reads the files of Stellar's history archives and makes the Stellar guest's input. Not trusted |
 | `crates/proof-artifact` | The proof file's format, and every check it must pass |
 | `cli` | `ledgervm verify`: checks a proof file, and cannot make one |
 | `proofs` | Real proofs, each with the payload it was made from |
-| `methods` | Builds the guest in the pinned container; `IMAGE_ID` records its ID |
-| `methods/guest` | The guest, with its own workspace and lockfile |
-| `host` | Runs the guest, proves it, and its tests |
+| `methods` | Builds both guests in the pinned container |
+| `methods/guest` | The tiny guest, with its own workspace and lockfile. `methods/IMAGE_ID` records its ID |
+| `methods/stellar-guest` | The guest that checks ledgers. Its `IMAGE_ID` is next to it |
+| `host` | Runs both guests, proves the tiny one, and tests them |
+| `quorum-sets` | The validators that testnet and mainnet rely on |
+| `test-data` | Eight real ledgers, and where they come from |
 | `contracts/consumer_twap` | The Soroban contract that records a result only with a valid proof |
 | `contracts/groth16-verifier` | Nethermind's proof checker for Soroban, with RISC Zero 3.2.0's settings |
 | `experiments/groth16-check` | The one-off Groth16 test of the Windows laptop |

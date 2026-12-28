@@ -56,6 +56,13 @@ Commit `e8ff6ea202db` (2026-04-11). Its README says it has not been audited.
 - Testnet runs protocol 30. It accepts contracts built with `soroban-sdk` 25.3.2, and `stellar-cli` 30.1.0 works with it (both used in Milestone 3). We stayed on 25.x because Nethermind's verifier is written for it.
 - `boundless-xyz/boundless`: archived, last push 2026-11-30.
 
+## Stellar's ledger data (checked for Milestone 4)
+
+- **Which validators sign.** On mainnet they sign under the quorum set of the example settings for validators in [stellar/packages](https://github.com/stellar/packages/blob/54046c5c4f9b5804924ed6b3215d452e3909fa16/docs/examples/pubnet-validator-full/stellar-core.cfg). The settings that Stellar's Go SDK brings for Captive Core list only 7 of its 10 organisations, and so have another hash.
+- **What archives leave out.** A ledger without transactions has no results and no transaction set in them ([CheckpointBuilder.cpp](https://github.com/stellar/stellar-core/blob/v30.0.0/src/history/CheckpointBuilder.cpp)).
+- **Reading protocol 30.** `stellar-xdr` 30.0.0 reads its ledgers.
+- **RISC Zero's fast signature checks need two patches.** Its `curve25519-dalek` (tag `curve25519-4.1.3-risczero.0`) builds for the zkVM only together with its `crypto-bigint` (tag `v0.5.5-risczero.0`).
+
 ## Not checked yet
 
-History Archive data, ledger authentication, trade extraction, Soroban AMM evidence, guest cycle costs, identical image IDs on a Mac (two x86_64 machines agree), and the seal encoding in risc0-ethereum.
+Trade extraction, Soroban AMM evidence, identical image IDs on a Mac (two x86_64 machines agree), and the seal encoding in risc0-ethereum.
