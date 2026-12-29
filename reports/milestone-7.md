@@ -101,7 +101,7 @@ The same tests ran on Linux, in the full check named in [Milestone 6's report](m
 
 ## 8. Limitations
 
-- **Not on any public network.** That needs the owner's yes. [price-consumer.md](../docs/price-consumer.md#creating-one) has the commands.
+- **Not on any public network when this was written.** It has been [on testnet](../docs/price-consumer.md#one-on-testnet) since later that day. [price-consumer.md](../docs/price-consumer.md#creating-one) has the commands.
 - **Prices can be held up.** Somebody can replace a price with a valid one that began earlier and gets too old sooner. That costs one proof each time, and gives no false price.
 - **The suggested limits come from eight days of one market.** They have to be chosen again for each pair.
 - **If enough validators' keys leak,** invented prices pass, and nobody can switch the contract off.

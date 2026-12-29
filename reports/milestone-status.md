@@ -126,6 +126,6 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 ## Milestone 12
 
 - **Built:** the licence, credits for the work of others, README, architecture, submission text and a picture of the demo.
-- **Checked:** every claim against the code, and every link.
-- **Left for the owner:** making the repository public, and sending the submission.
+- **Checked:** every claim in seven documents against the code, and every link.
+- **Public:** since 29 December 2026. The README's check worked from a new copy without a login.
 - **Earlier milestones:** no code changed since the freeze.

@@ -70,8 +70,9 @@ These are facts to judge by, not points we give ourselves.
 - **Market fit (25).** Lending protocols need prices that cannot be bent in a quiet market, and $10 million was lost that way in February 2026. Nobody uses LedgerVM yet, and at today's speed on a laptop nobody could for a busy mainnet pair.
 - **Code quality (20).** One command builds and tests everything from nothing. Every image ID and contract can be built again, byte for byte.
 
-## What only the owner can do
+## What would make it a full PASS
 
-1. Make the repository public. Judges cannot see it before that.
-2. Send the submission before 01:30 on 30 December, Indian time. The text is in [submission.md](../docs/submission.md).
-3. If wanted: allow the graphics card server, which would close Milestones 6 and 10.
+1. A proof of prices on a graphics card server, with its time and memory. That would close Milestones 6 and 10.
+2. An audit of the source by a second person, on another computer. That would close Milestone 0.
+
+The repository has been public since 29 December 2026. A new copy, made without a login, checked the proof of Milestone 8 as the README says: `VALID`.

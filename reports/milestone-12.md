@@ -58,10 +58,9 @@ $ git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'
 (nothing)
 ```
 
-## 6. What only the owner can do
+## 6. The repository is public
 
-1. **Make the repository public.** Judges cannot see it before that.
-2. Send the submission on DoraHacks. `docs/submission.md` has the text.
+The owner made it public on 29 December 2026. Afterwards, without a login: the page opened, the links of the README worked, and a new copy checked the proof of Milestone 8 with the README's command: `VALID`.
 
 ## 7. Limitations
 

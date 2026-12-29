@@ -133,4 +133,4 @@ git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'   # prints nothi
 ## 12. What Milestone 12 needs
 
 1. The final README, the notes for the judges and the licence pages, each claim checked against this commit.
-2. The owner's yes to make the repository public. Judges cannot see it before that.
+2. The owner's yes to make the repository public. That came later the same day.
