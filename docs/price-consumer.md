@@ -4,7 +4,7 @@
 
 There is no admin, no upgrade and no way to change a setting. [prices.md](prices.md) says how the prices are worked out, and [trust-model.md](trust-model.md) who you trust.
 
-**State:** written and tested, not on a public network. The tests run the real verifier on [the real proof of Milestone 6](../proofs/milestone-6/testnet-6473657-6473660/proof.json): it is accepted once, and refused with any byte changed. To try the limits one by one, other tests use a stand-in for the verifier.
+**State:** written, tested, and [on Stellar's testnet](#one-on-testnet). It is not on mainnet. The tests run the real verifier on [the real proof of Milestone 6](../proofs/milestone-6/testnet-6473657-6473660/proof.json): it is accepted once, and refused with any byte changed. To try the limits one by one, other tests use a stand-in for the verifier.
 
 ## What it checks
 

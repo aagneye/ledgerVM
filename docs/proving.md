@@ -8,7 +8,7 @@ Any machine with [rustup](https://rustup.rs) can do this. It needs no Docker, no
 cargo run --release -p ledgervm -- verify proofs/milestone-2/proof.json
 ```
 
-It prints `VALID`, or `REFUSED` and the reason. The same command checks the proofs of prices in `proofs/milestone-6`. The verifier settings are built into the program, and it accepts proofs only of the two guests named in `methods/IMAGE_ID` and `methods/price-guest/IMAGE_ID`. Nothing in the file can change either.
+It prints `VALID`, or `REFUSED` and the reason. The same command checks the proofs of prices in `proofs/milestone-6` and `proofs/milestone-8`. The verifier settings are built into the program, and it accepts proofs only of the two guests named in `methods/IMAGE_ID` and `methods/price-guest/IMAGE_ID`. Nothing in the file can change either.
 
 For a proof of prices it also prints the network, the ledgers, the pair and the prices. It refuses one whose ledgers were signed by other validators than those in `quorum-sets/`: anyone can invent validators, and a proof about them says nothing about Stellar.
 
