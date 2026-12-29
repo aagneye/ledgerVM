@@ -14,7 +14,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 5 | Trades from those ledgers, with TWAP and VWAP | PASS | `f805a8e` to `428c592`, then documents | [report](milestone-5.md) |
 | 6 | A real proof of the price guest | PARTIAL | `7d0b9eb` to `b8b532d`, then the report | [report](milestone-6.md) |
 | 7 | A second consumer contract, for prices | PASS | `323889c` and `d4360a3`, then the report | [report](milestone-7.md) |
-| 8 | One full run, from ledgers to a contract | | | |
+| 8 | One full run, from ledgers to a contract | PASS | `811c224` to `4a95836`, together with Milestones 7 and 9 | [report](milestone-8.md) |
 | 9 | Security review, fuzzing and attack tests | | | |
 | 10 | Speed, limits and recovery | | | |
 | 11 | Everything tested from scratch, then no more changes | | | |
@@ -81,7 +81,16 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Built:** `contracts/price_consumer`, which keeps a price only with a valid proof and within limits set at its creation, and answers SEP-40.
 - **Mandatory tests:** 59 contract tests passed, 0 failed, on Windows and on Linux. 68 rules broken on purpose, each noticed by a test. The real proof of Milestone 6 is accepted, and more than 500 changed copies are refused.
-- **Not done:** a deployment. It is prepared and waits for the owner's yes.
+- **On testnet:** since 29 December 2026, with the owner's permission. [price-consumer.md](../docs/price-consumer.md#one-on-testnet) names it.
 - **Security findings:** a valid price can be replaced by one that gets too old sooner, so prices can be held up, not falsified.
 - **Earlier milestones:** still passing. Both contracts on testnet still build to the same bytes.
-- **Next:** Milestone 8 may start.
+- **Next:** Milestone 8 followed.
+
+## Milestone 8
+
+- **Built:** scripts from Stellar's archive to a price in a contract, and a second real proof: twelve ledgers with ten trades.
+- **Mandatory tests:** the whole way ran once with ledgers nobody chose. It was killed twice on the way and went on correctly. Every false input was refused, or changed nothing.
+- **Not done:** this proof in a contract on public testnet. The contract there holds the proof of Milestone 6.
+- **Security findings:** a review found faults in the scripts, all repaired. None let a wrong proof or price through.
+- **Earlier milestones:** their image IDs and proofs are unchanged.
+- **Next:** Milestone 9 followed.
