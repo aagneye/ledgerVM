@@ -12,6 +12,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 /** By folder in test-data/. */
 const MARKETS = {
@@ -298,8 +299,7 @@ function assetId(name) {
   return id;
 }
 
-const folderOf = (name) =>
-  new URL(`../test-data/${name}`, import.meta.url).pathname.replace(/^\/(\w:)/, "$1");
+const folderOf = (name) => fileURLToPath(new URL(`../test-data/${name}`, import.meta.url));
 
 for (const [name, market] of Object.entries(MARKETS)) {
   const folder = folderOf(name);
