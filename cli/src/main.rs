@@ -6,6 +6,7 @@ use std::fs;
 use anyhow::{anyhow, bail, Context, Result};
 use price_journal::PriceJournal;
 use proof_artifact::{Artifact, Stark};
+use serde_json::Value;
 
 mod prices;
 
@@ -30,35 +31,43 @@ fn guest(claimed: [u8; 32]) -> Result<([u8; 32], &'static str)> {
     bail!("REFUSED: a proof of another program");
 }
 
+/// Not the error's own text: it repeats names from the file, and a file could use that to clear
+/// the terminal and write "VALID" there itself.
+fn not_a_proof(error: serde_json::Error) -> anyhow::Error {
+    let (line, column) = (error.line(), error.column());
+    anyhow!("not a LedgerVM proof file (line {line}, column {column})")
+}
+
+/// What a proved journal says about Stellar, with the name of the network. Nothing, if it is the
+/// journal of our first guest, which only hashes its input.
+fn stellar_data(journal: &[u8]) -> Result<Option<(&'static str, PriceJournal)>> {
+    let Ok(prices) = PriceJournal::decode(journal) else {
+        return Ok(None);
+    };
+    let network = prices::trusted_network(&prices)
+        .context("REFUSED: signed by validators that this project does not trust")?;
+    Ok(Some((network, prices)))
+}
+
 fn verify(path: &str) -> Result<()> {
     let file = fs::read_to_string(path).with_context(|| format!("cannot read {path}"))?;
-    let (kind, image_id, name, journal) = if let Ok(proof) = serde_json::from_str::<Artifact>(&file)
-    {
+    let fields: Value = serde_json::from_str(&file).map_err(not_a_proof)?;
+    // Only a STARK proof has a receipt.
+    let (kind, image_id, name, journal) = if fields.get("receipt").is_none() {
+        let proof: Artifact = serde_json::from_str(&file).map_err(not_a_proof)?;
         let (image_id, name) = guest(proof.image_id)?;
         proof.verify(image_id).context("REFUSED")?;
         let seal = hex::encode(proof.selector);
         let kind = format!("a real Groth16 proof, seal 0x{seal}");
         (kind, image_id, name, proof.journal)
     } else {
-        // Not the error's own text: it repeats names from the file, and a file could use that to
-        // clear the terminal and write "VALID" there itself.
-        let stark: Stark = serde_json::from_str(&file).map_err(|error| {
-            let (line, column) = (error.line(), error.column());
-            anyhow!("not a LedgerVM proof file (line {line}, column {column})")
-        })?;
+        let stark: Stark = serde_json::from_str(&file).map_err(not_a_proof)?;
         let (image_id, name) = guest(stark.image_id)?;
         let receipt = stark.verify(image_id).context("REFUSED")?;
         let kind = "a real STARK proof, which no contract can check".to_owned();
         (kind, image_id, name, receipt.journal.bytes)
     };
-    let prices = match PriceJournal::decode(&journal) {
-        Ok(prices) => {
-            let network = prices::trusted_network(&prices)
-                .context("REFUSED: signed by validators that this project does not trust")?;
-            Some((network, prices))
-        }
-        Err(_) => None,
-    };
+    let prices = stellar_data(&journal)?;
 
     println!("VALID");
     println!("proof         {kind}");
@@ -84,5 +93,26 @@ fn main() -> Result<()> {
         _ => bail!(
             "usage: ledgervm verify <proof.json>\n       ledgervm settings <testnet|pubnet> <base> <quote>"
         ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Anyone can make a real proof about ledgers that invented validators signed.
+    #[test]
+    fn refuses_a_journal_from_unknown_validators() {
+        let file: Value =
+            serde_json::from_str(include_str!("../../test-data/testnet/prices.json")).unwrap();
+        let journal = hex::decode(file["journal"].as_str().unwrap()).unwrap();
+        let (network, prices) = stellar_data(&journal).unwrap().unwrap();
+        assert_eq!(network, "testnet");
+
+        let mut others = prices;
+        others.quorum_set_hash[0] ^= 1;
+        let refused = stellar_data(&others.encode()).unwrap_err();
+        assert!(refused.to_string().contains("REFUSED"), "{refused}");
+        assert!(stellar_data(&[0; 32]).unwrap().is_none());
     }
 }

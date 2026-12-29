@@ -1,4 +1,4 @@
-//! Runs the program on the committed Milestone 2 proof, and on changed copies.
+//! Runs the program on committed proofs, and on changed copies.
 
 use std::{fs, path::PathBuf, process::Command};
 
@@ -9,14 +9,28 @@ const PROOF: &str = concat!(
     "/../proofs/milestone-2/proof.json"
 );
 
-/// Whether the program accepted the file, and everything it printed.
-fn verify(path: &str) -> (bool, String) {
+/// The same price of twelve testnet ledgers, proved in the two ways.
+const PRICE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../proofs/milestone-8/testnet-6497651-6497662/proof.json"
+);
+const PRICE_STARK: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../proofs/milestone-8/testnet-6497651-6497662/stark.json"
+);
+
+/// Whether the program succeeded, and everything it printed.
+fn run(args: &[&str]) -> (bool, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_ledgervm"))
-        .args(["verify", path])
+        .args(args)
         .output()
         .unwrap();
     let printed = [output.stdout, output.stderr].concat();
     (output.status.success(), String::from_utf8(printed).unwrap())
+}
+
+fn verify(path: &str) -> (bool, String) {
+    run(&["verify", path])
 }
 
 /// A copy of the proof with one field replaced.
@@ -35,6 +49,62 @@ fn accepts_the_committed_proof() {
     assert!(accepted, "{printed}");
     assert!(printed.starts_with("VALID"), "{printed}");
     assert!(printed.contains("Stellar data  none"), "{printed}");
+}
+
+#[test]
+fn shows_the_price_that_a_proof_is_about() {
+    for (path, kind) in [
+        (PRICE, "a real Groth16 proof"),
+        (
+            PRICE_STARK,
+            "a real STARK proof, which no contract can check",
+        ),
+    ] {
+        let (accepted, printed) = verify(path);
+        assert!(accepted, "{printed}");
+        for line in [
+            "VALID",
+            kind,
+            "(methods/price-guest/IMAGE_ID)",
+            "Stellar testnet",
+            "6497651 to 6497662",
+            "price of      XLM",
+            "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+            "TWAP          1.56592268940953",
+            "VWAP          1.56583414597681",
+            "10: 7646.1770071 for 11972.6450439",
+        ] {
+            assert!(printed.contains(line), "{line}: {printed}");
+        }
+    }
+}
+
+/// A contract created with the image ID of another guest could never take a price.
+#[test]
+fn settings_name_the_price_guest() {
+    let (succeeded, printed) = run(&["settings", "pubnet", "native", "native"]);
+    assert!(succeeded, "{printed}");
+    let settings: Value = serde_json::from_str(&printed).unwrap();
+    let price_guest = include_str!("../../methods/price-guest/IMAGE_ID").trim();
+    assert_eq!(settings["image_id"], price_guest);
+}
+
+#[test]
+fn says_which_line_of_a_file_is_damaged() {
+    for (path, field) in [(PRICE, "journal"), (PRICE_STARK, "receipt")] {
+        let file = fs::read_to_string(path).unwrap();
+        let start = format!("\"{field}\": \"0");
+        // A letter that no hex number has.
+        let damaged = file.replacen(&start, &format!("\"{field}\": \"g"), 1);
+        assert_ne!(damaged, file);
+        let line = 1 + file.lines().position(|line| line.contains(&start)).unwrap();
+        let copy = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("damaged-{field}.json"));
+        fs::write(&copy, damaged).unwrap();
+        let (accepted, printed) = verify(copy.to_str().unwrap());
+        assert!(!accepted);
+        let expected = format!("not a LedgerVM proof file (line {line}, ");
+        assert!(printed.contains(&expected), "{expected}: {printed}");
+    }
 }
 
 #[test]
