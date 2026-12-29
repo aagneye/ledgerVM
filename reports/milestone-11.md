@@ -118,7 +118,7 @@ git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'   # prints nothi
 
 ## 10. Limitations
 
-- **One laptop.** Linux and Windows ran on the same machine. No Mac and no second computer has built or checked this version.
+- **One laptop.** Linux and Windows ran on the same machine. No Mac has built or checked this version. Later the same day a second computer did, the [Azure server](milestone-6.md#on-the-azure-server) with Ubuntu 22.04: a new clone of `3e36c54`, which has the frozen code, empty build folders, `./scripts/check.sh`, **230 passed, 0 failed, 0 skipped**, "All checks passed.", in 6 minutes. The three guests had the recorded image IDs.
 - The clone for Linux came from the same laptop, at the commit that is on GitHub. The Windows one came from GitHub itself.
 - No proof was made again for the freeze. The committed ones were checked.
 - Nobody outside the project has audited it.
