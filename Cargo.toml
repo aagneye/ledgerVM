@@ -11,6 +11,17 @@ members = [
     "host",
     "methods",
 ]
+# What a plain `cargo test` runs. `methods` builds the guests, and that needs Docker and
+# x86_64. `host` needs `methods`.
+default-members = [
+    "cli",
+    "crates/ledger-vm-core",
+    "crates/price-journal",
+    "crates/proof-artifact",
+    "crates/sdex-prices",
+    "crates/stellar-archive",
+    "crates/stellar-auth",
+]
 # Each of these is its own workspace, with its own lockfile and target.
 exclude = [
     "methods/guest",
