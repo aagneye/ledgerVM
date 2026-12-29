@@ -180,13 +180,13 @@ Compare `config` with what you meant before anyone reads a price from it: nothin
 
 ## One on testnet
 
-Created with the script on 29 December 2026, with its loose limits. It holds the price of [Milestone 6's proof](../proofs/milestone-6/testnet-6473657-6473660).
+Created by `scripts/demo.sh` on 29 December 2026, with its loose limits. It holds the price of [Milestone 8's proof](../proofs/milestone-8/testnet-6497651-6497662).
 
 | | |
 |---|---|
-| The price contract | [`CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO`](https://stellar.expert/explorer/testnet/contract/CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO) |
-| Its verifier | [`CCGMB7LC3X6MCVUF4CQVJZDZUTLZH7E5RNNMVB4TXT6LYNYDQDFVRKKL`](https://stellar.expert/explorer/testnet/contract/CCGMB7LC3X6MCVUF4CQVJZDZUTLZH7E5RNNMVB4TXT6LYNYDQDFVRKKL) |
-| The proof accepted | [`f50eb6a0…`](https://stellar.expert/explorer/testnet/tx/f50eb6a00fd8e8f25e038881d2924a076b55f4c4b2b4a54980248ed31c47645b), ledger 6497846 |
+| The price contract | [`CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE`](https://stellar.expert/explorer/testnet/contract/CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE) |
+| Its verifier | [`CACIYXDY3GE5LRLNF3YF2BUCZLNSU2H3XE4PMZCEKVJLAZFKZ6LOP6GU`](https://stellar.expert/explorer/testnet/contract/CACIYXDY3GE5LRLNF3YF2BUCZLNSU2H3XE4PMZCEKVJLAZFKZ6LOP6GU) |
+| The proof accepted | [`950797e5…`](https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d), ledger 6498792 |
 | SHA-256 of the contract's code, on testnet and from `stellar contract build` | `d19796ba1b1bcfd8b556c66e2929d574053779c51df7f982590531d1e94c9b62` |
 | SHA-256 of the verifier's code, the same way | `cc4354b414abb1fcbb67d0493d428ea736293095f4df3675173915855532c1b6` |
 
@@ -194,9 +194,11 @@ Reading it costs nothing and needs no account with money in it:
 
 ```bash
 stellar contract invoke --network testnet --source-account GAEURHED7FEGI62RO2V4J6GCL2B2U6BBEGL4A2G2BP62M2UZMUSZN6B6 \
-  --id CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO --send no -- fresh_price
+  --id CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE --send no -- fresh_price
 ```
+
+An older one, created an hour earlier with the same code, holds the price of Milestone 6's proof: [`CALNNMIL…`](https://stellar.expert/explorer/testnet/contract/CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO).
 
 ## What it costs
 
-On testnet the first price cost 8.83 XLM, and all but 0.002 of that is rent for the next 30 days. Checking the proof is cheap. [Milestone 10](../reports/milestone-10.md#7-what-the-contract-uses) has the numbers.
+On testnet the first price cost 8.83 XLM, and all but 0.002 of that was rent for the next 30 days, nearly all of it for the contract's code. Contracts with the same code share it: the first price in the second one cost 0.10 XLM. Checking the proof is cheap. [Milestone 10](../reports/milestone-10.md#7-what-the-contract-uses) has the numbers.

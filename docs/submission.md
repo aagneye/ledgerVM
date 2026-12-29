@@ -29,7 +29,7 @@ Nobody has to trust us. We have no key in it, the contract has no admin, and any
 ./scripts/demo.sh
 ```
 
-A real proof goes into a new contract on testnet. Five changed copies are refused first, in trial runs that leave no transaction. The same proof is refused a second time, and by a second contract that asks for ten times as much trading. It uses only free test money, and takes five to ten minutes the first time, and a minute or two after that.
+A real proof goes into a new contract on testnet. Five changed copies are refused first, in trial runs that leave no transaction. The same proof is refused a second time, and by a second contract that asks for ten times as much trading. It uses only free test money, and takes five to ten minutes the first time, and about one minute after that.
 
 ## What you can verify
 

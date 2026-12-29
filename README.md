@@ -16,11 +16,9 @@ You need [Rust](https://rustup.rs), the [Stellar CLI](https://developers.stellar
 ./scripts/demo.sh
 ```
 
-It uses only free test money, and takes five to ten minutes the first time, because it compiles everything, and a minute or two after that. It checks a real proof on your computer, creates a price contract on Stellar's testnet, and offers it five changed copies of the proof, in trial runs that leave no transaction. The contract refuses each of them. Then it takes the real one and refuses it a second time. A second contract, which asks for ten times as much trading, refuses even the real one. At the end you see the price:
+It uses only free test money, and takes five to ten minutes the first time, because it compiles everything, and about one minute after that. It checks a real proof on your computer, creates a price contract on Stellar's testnet, and offers it five changed copies of the proof, in trial runs that leave no transaction. The contract refuses each of them. Then it takes the real one and refuses it a second time. A second contract, which asks for ten times as much trading, refuses even the real one. At the end you see the price:
 
-![The output of demo.sh: five changed proofs refused, the real one accepted, and the price](docs/demo.svg)
-
-The picture shows `./scripts/demo.sh local`: the same steps, on a Stellar network of our own.
+![The output of demo.sh on testnet: five changed proofs refused, the real one accepted, and the price](docs/demo.svg)
 
 The proof in the demo is of twelve testnet ledgers from 29 December 2026, with ten trades of XLM for Circle's test USDC. Money on testnet is free, so the price itself means nothing. The demo's contract has very loose limits so that it can be repeated in years. [Better ones](docs/price-consumer.md#settings) would refuse this price as too old.
 
@@ -38,9 +36,9 @@ It prints `VALID` and the price. Change any digit of the seal or the journal, an
 
 | On testnet | |
 |---|---|
-| **The price contract**, with the price of [Milestone 6's proof](proofs/milestone-6/testnet-6473657-6473660) in it | [`CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO`](https://stellar.expert/explorer/testnet/contract/CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO) |
-| The proof it accepted | [`f50eb6a0…`](https://stellar.expert/explorer/testnet/tx/f50eb6a00fd8e8f25e038881d2924a076b55f4c4b2b4a54980248ed31c47645b) |
-| Its verifier | [`CCGMB7LC3X6MCVUF4CQVJZDZUTLZH7E5RNNMVB4TXT6LYNYDQDFVRKKL`](https://stellar.expert/explorer/testnet/contract/CCGMB7LC3X6MCVUF4CQVJZDZUTLZH7E5RNNMVB4TXT6LYNYDQDFVRKKL) |
+| **The price contract**, with the price of [Milestone 8's proof](proofs/milestone-8/testnet-6497651-6497662) in it | [`CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE`](https://stellar.expert/explorer/testnet/contract/CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE) |
+| The proof it accepted | [`950797e5…`](https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d) |
+| Its verifier | [`CACIYXDY3GE5LRLNF3YF2BUCZLNSU2H3XE4PMZCEKVJLAZFKZ6LOP6GU`](https://stellar.expert/explorer/testnet/contract/CACIYXDY3GE5LRLNF3YF2BUCZLNSU2H3XE4PMZCEKVJLAZFKZ6LOP6GU) |
 | The verifier, from Milestone 3 | [`CAVDVLHDAO7R2XP3THQMZ6TXKYU7WT7PWQKDKB4R36MISEYLA2WY75IM`](https://stellar.expert/explorer/testnet/contract/CAVDVLHDAO7R2XP3THQMZ6TXKYU7WT7PWQKDKB4R36MISEYLA2WY75IM) |
 | Our first contract, which records proved results | [`CCMTRIA73AX2V7GOZSKCAJF62FQZOBOFMSXDSV6E5UF23IDKBDKCXM5I`](https://stellar.expert/explorer/testnet/contract/CCMTRIA73AX2V7GOZSKCAJF62FQZOBOFMSXDSV6E5UF23IDKBDKCXM5I) |
 | A real proof, accepted there. It is of our first test program, which only hashes a text, not of a price | [`dd2e4137…`](https://stellar.expert/explorer/testnet/tx/dd2e4137c4f549d2861967bc29468f52cd29cdc1800ac8009d6767011e33dbc4) |
