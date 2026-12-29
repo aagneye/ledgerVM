@@ -19,7 +19,7 @@ a{color:inherit;text-underline-offset:3px}
 small,.soft{color:var(--soft);font-size:15px}
 .try{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:32px}
 .ask{background:var(--plane);padding:clamp(20px,3vw,40px)}
-.say{background:#111;color:#fff;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:center;transition:background .2s}
+.say{background:#111;color:#fff;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:center}
 .say.yes{background:var(--yes);color:#111}
 .say b{font-size:clamp(34px,4.6vw,56px);line-height:1.05;font-weight:600}
 .say p{margin:.7em 0 0}.say code{font-size:14px;opacity:.8;overflow-wrap:anywhere}
@@ -39,7 +39,6 @@ ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,
 ol b{display:block;font-size:20px}
 ul{padding-left:1.1em}li{margin:.3em 0}
 @media(max-width:760px){.try{grid-template-columns:minmax(0,1fr)}.say{position:sticky;bottom:0;min-height:150px;padding-block:18px}.say b{font-size:30px}.say p{margin:.3em 0 0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
