@@ -106,11 +106,14 @@ fn refuses_an_oracle_for_another_pair() {
     env.mock_all_auths();
     let right = oracle(&env, &journal, &journal.base, &journal.quote);
     let reversed = oracle(&env, &journal, &journal.quote, &journal.base);
+    // XLM too, but in the USDC of another issuer.
+    let mut other_dollar = journal.quote;
+    other_dollar[47] ^= 1;
+    let other = oracle(&env, &journal, &journal.base, &other_dollar);
     let lending = lending(&env, &right);
-    assert_eq!(
-        lending.try_set_oracle(&reversed),
-        Err(Ok(Error::WrongOracle))
-    );
+    for wrong in [reversed, other] {
+        assert_eq!(lending.try_set_oracle(&wrong), Err(Ok(Error::WrongOracle)));
+    }
     // On another network the price contract names no asset.
     env.ledger().set_network_id([1; 32]);
     assert_eq!(lending.try_set_oracle(&right), Err(Ok(Error::WrongOracle)));
