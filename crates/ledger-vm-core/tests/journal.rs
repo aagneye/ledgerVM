@@ -34,7 +34,7 @@ fn encodes_to_the_documented_bytes() {
     }
 }
 
-/// `contracts/consumer_twap/tests/journal.rs` checks that a contract gets the same.
+/// `contracts/consumer_twap/tests/submit.rs` checks that a contract gets the same.
 #[test]
 fn has_the_documented_digest() {
     for network in ["testnet", "pubnet"] {
