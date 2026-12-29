@@ -177,3 +177,26 @@ cargo run --release --locked -p ledgervm -- settings pubnet native \
 The script builds the contracts with `stellar contract build`. That leaves the path of your folder out of the files, so its hashes differ from those of `cargo build`, but they are the same in every folder.
 
 Compare `config` with what you meant before anyone reads a price from it: nothing can be corrected later.
+
+## One on testnet
+
+Created with the script on 29 December 2026, with its loose limits. It holds the price of [Milestone 6's proof](../proofs/milestone-6/testnet-6473657-6473660).
+
+| | |
+|---|---|
+| The price contract | [`CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO`](https://stellar.expert/explorer/testnet/contract/CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO) |
+| Its verifier | [`CCGMB7LC3X6MCVUF4CQVJZDZUTLZH7E5RNNMVB4TXT6LYNYDQDFVRKKL`](https://stellar.expert/explorer/testnet/contract/CCGMB7LC3X6MCVUF4CQVJZDZUTLZH7E5RNNMVB4TXT6LYNYDQDFVRKKL) |
+| The proof accepted | [`f50eb6a0…`](https://stellar.expert/explorer/testnet/tx/f50eb6a00fd8e8f25e038881d2924a076b55f4c4b2b4a54980248ed31c47645b), ledger 6497846 |
+| SHA-256 of the contract's code, on testnet and from `stellar contract build` | `d19796ba1b1bcfd8b556c66e2929d574053779c51df7f982590531d1e94c9b62` |
+| SHA-256 of the verifier's code, the same way | `cc4354b414abb1fcbb67d0493d428ea736293095f4df3675173915855532c1b6` |
+
+Reading it costs nothing and needs no account with money in it:
+
+```bash
+stellar contract invoke --network testnet --source-account GAEURHED7FEGI62RO2V4J6GCL2B2U6BBEGL4A2G2BP62M2UZMUSZN6B6 \
+  --id CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO --send no -- fresh_price
+```
+
+## What it costs
+
+On testnet the first price cost 8.83 XLM, and all but 0.002 of that is rent for the next 30 days. Checking the proof is cheap. [Milestone 10](../reports/milestone-10.md#7-what-the-contract-uses) has the numbers.
