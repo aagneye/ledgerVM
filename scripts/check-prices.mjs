@@ -13,13 +13,22 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
+/** By folder in test-data/. */
 const MARKETS = {
   testnet: {
+    network: "testnet",
     horizon: "https://horizon-testnet.stellar.org",
     base: "native",
     quote: "USDC:GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU",
   },
+  "testnet-6497651-6497662": {
+    network: "testnet",
+    horizon: "https://horizon-testnet.stellar.org",
+    base: "native",
+    quote: "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5", // Circle
+  },
   pubnet: {
+    network: "pubnet",
     horizon: "https://horizon.stellar.org",
     base: "native",
     quote: "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN", // Circle
@@ -289,8 +298,11 @@ function assetId(name) {
   return id;
 }
 
-for (const [network, market] of Object.entries(MARKETS)) {
-  const folder = new URL(`../test-data/${network}`, import.meta.url).pathname.replace(/^\/(\w:)/, "$1");
+const folderOf = (name) =>
+  new URL(`../test-data/${name}`, import.meta.url).pathname.replace(/^\/(\w:)/, "$1");
+
+for (const [name, market] of Object.entries(MARKETS)) {
+  const folder = folderOf(name);
   const [base, quote] = [assetId(market.base), assetId(market.quote)];
   const archive = fromArchive(folder, base.toString("hex"), quote.toString("hex"));
 
@@ -302,7 +314,8 @@ for (const [network, market] of Object.entries(MARKETS)) {
   assert.deepEqual(trades, archive.trades, "Horizon has other trades");
 
   const { start, end, twap, vwap } = averages(trades, archive.closes);
-  const version1 = JSON.parse(readFileSync(`${folder}/journal.json`));
+  // The network and its validators, from the older journal.
+  const version1 = JSON.parse(readFileSync(`${folderOf(market.network)}/journal.json`));
   const volume = (side) => sum(trades.map((trade) => trade[side]));
   const fields = {
     schema_version: 2,
@@ -357,7 +370,7 @@ for (const [network, market] of Object.entries(MARKETS)) {
     assert.deepEqual(JSON.parse(json), expected, "prices.json says something else");
   }
   const source = saved ? "in Horizon's saved answer, not asked again, from" : "at";
-  console.log(`${network}: ${trades.length} trades, the same in the archive and ${source}\n  ${url}`);
+  console.log(`${name}: ${trades.length} trades, the same in the archive and ${source}\n  ${url}`);
   const decimal = (number) => `${number / ONE}.${(number % ONE).toString().padStart(DECIMALS, "0")}`;
   console.log(`  TWAP ${decimal(twap)}, VWAP ${decimal(vwap)}, digest ${result.journal_digest}`);
 }

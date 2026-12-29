@@ -1,4 +1,4 @@
-//! Checks the committed Milestone 6 proofs against the guest built on this machine, and
+//! Checks the committed proofs of prices against the guest built on this machine, and
 //! against the prices worked out without a proof. No proof is made.
 
 use std::{fs, path::Path};
@@ -8,10 +8,17 @@ use methods::PRICE_GUEST_ELF;
 use proof_artifact::{Artifact, Rejection, Stark};
 use sha2::{Digest, Sha256};
 
-const PROOFS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../proofs/milestone-6");
+const PROOFS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../proofs");
 
-/// Every proof there is: the network, and the folder's name.
-const RUNS: [(&str, &str); 1] = [("testnet", "testnet-6473657-6473660")];
+/// Every proof of prices there is: the network, its ledgers in `test-data`, and the proof.
+const RUNS: [(&str, &str, &str); 2] = [
+    ("testnet", "testnet", "milestone-6/testnet-6473657-6473660"),
+    (
+        "testnet",
+        "testnet-6497651-6497662",
+        "milestone-8/testnet-6497651-6497662",
+    ),
+];
 
 fn read<T: serde::de::DeserializeOwned>(run: &str, file: &str) -> T {
     let path = Path::new(PROOFS).join(run).join(file);
@@ -20,9 +27,9 @@ fn read<T: serde::de::DeserializeOwned>(run: &str, file: &str) -> T {
 }
 
 /// What the second program, or the run without a proof, got for the same ledgers.
-fn expected(network: &str) -> serde_json::Value {
+fn expected(ledgers: &str) -> serde_json::Value {
     let path = format!(
-        "{}/../test-data/{network}/prices.json",
+        "{}/../test-data/{ledgers}/prices.json",
         env!("CARGO_MANIFEST_DIR")
     );
     serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
@@ -33,9 +40,9 @@ fn sha256(bytes: &[u8]) -> [u8; 32] {
 }
 
 #[test]
-fn both_proofs_are_valid_for_the_guest_built_here() {
+fn all_proofs_are_valid_for_the_guest_built_here() {
     let guest = Guest::Prices.image_id();
-    for (_, run) in RUNS {
+    for (_, _, run) in RUNS {
         let (stark, proof): (Stark, Artifact) = (read(run, "stark.json"), read(run, "proof.json"));
         let receipt = stark.verify(guest).unwrap();
         assert_eq!(proof.verify(guest), Ok(()));
@@ -51,9 +58,9 @@ fn both_proofs_are_valid_for_the_guest_built_here() {
 #[test]
 fn the_proofs_say_what_was_worked_out_without_them() {
     std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/..")).unwrap();
-    for (network, run) in RUNS {
+    for (network, ledgers, run) in RUNS {
         let proof: Artifact = read(run, "proof.json");
-        let expected = expected(network);
+        let expected = expected(ledgers);
         let text = |field: &str| expected[field].as_str().unwrap().to_owned();
         assert_eq!(hex::encode(&proof.journal), text("journal"));
         assert_eq!(hex::encode(proof.journal_digest), text("journal_digest"));
@@ -63,7 +70,7 @@ fn the_proofs_say_what_was_worked_out_without_them() {
         let ledger = |field: &str| expected[field].as_u64().unwrap() as u32;
         let input = price_input(
             network,
-            &Path::new("test-data").join(network),
+            &Path::new("test-data").join(ledgers),
             ledger("start_ledger")..=ledger("end_ledger"),
             &text("base"),
             &text("quote"),
@@ -78,7 +85,7 @@ fn the_proofs_say_what_was_worked_out_without_them() {
 #[test]
 fn a_changed_stark_proof_is_refused() {
     let guest = Guest::Prices.image_id();
-    for (_, run) in RUNS {
+    for (_, _, run) in RUNS {
         let real: Stark = read(run, "stark.json");
         let journal = real.verify(guest).unwrap().journal.bytes;
         let refused = |change: &dyn Fn(&mut Stark)| {

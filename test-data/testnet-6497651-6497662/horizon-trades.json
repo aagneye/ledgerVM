@@ -1,0 +1,402 @@
+{
+  "_links": {
+    "self": {
+      "href": "https://horizon-testnet.stellar.org/trades?base_asset_type=native\u0026counter_asset_code=USDC\u0026counter_asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5\u0026counter_asset_type=credit_alphanum4\u0026cursor=27907198545821696-0\u0026limit=11\u0026order=asc"
+    },
+    "next": {
+      "href": "https://horizon-testnet.stellar.org/trades?base_asset_type=native\u0026counter_asset_code=USDC\u0026counter_asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5\u0026counter_asset_type=credit_alphanum4\u0026cursor=27907284445175811-0\u0026limit=11\u0026order=asc"
+    },
+    "prev": {
+      "href": "https://horizon-testnet.stellar.org/trades?base_asset_type=native\u0026counter_asset_code=USDC\u0026counter_asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5\u0026counter_asset_type=credit_alphanum4\u0026cursor=27907215725707265-0\u0026limit=11\u0026order=desc"
+    }
+  },
+  "_embedded": {
+    "records": [
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GCU73WAYW5UTCYDUOET5E5WXTHW2CB67ZZJFUFOOZFUPIJSSJRZZDWXB"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907215725707265"
+          }
+        },
+        "id": "27907215725707265-0",
+        "paging_token": "27907215725707265-0",
+        "ledger_close_time": "2026-12-29T02:38:56Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593234153095169",
+        "base_account": "GCU73WAYW5UTCYDUOET5E5WXTHW2CB67ZZJFUFOOZFUPIJSSJRZZDWXB",
+        "base_amount": "100.0000000",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "156.5955904",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "1565955904",
+          "d": "1000000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GDT66FUK337N4XPGMMHJZNT7TPAR3U3PUNFPCAH3IQY3LITHOFBN4SX2"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907232905580547"
+          }
+        },
+        "id": "27907232905580547-0",
+        "paging_token": "27907232905580547-0",
+        "ledger_close_time": "2026-12-29T02:39:16Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593251332968451",
+        "base_account": "GDT66FUK337N4XPGMMHJZNT7TPAR3U3PUNFPCAH3IQY3LITHOFBN4SX2",
+        "base_amount": "6.3858829",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "10.0000000",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "100000000",
+          "d": "63858829"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907237200535553"
+          }
+        },
+        "id": "27907237200535553-0",
+        "paging_token": "27907237200535553-0",
+        "ledger_close_time": "2026-12-29T02:39:21Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593255627923457",
+        "base_account": "GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI",
+        "base_amount": "100.0000000",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "156.5952466",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "1565952466",
+          "d": "1000000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907237200539649"
+          }
+        },
+        "id": "27907237200539649-0",
+        "paging_token": "27907237200539649-0",
+        "ledger_close_time": "2026-12-29T02:39:21Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593255627927553",
+        "base_account": "GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI",
+        "base_amount": "100.0000000",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "156.5949235",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "1565949235",
+          "d": "1000000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GCGQVBVEQG5ZM65GNR3LIQX6ZPPC2VRCXEROTF3EUCEQLZQ3TBLCSDWG"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907237200543747"
+          }
+        },
+        "id": "27907237200543747-0",
+        "paging_token": "27907237200543747-0",
+        "ledger_close_time": "2026-12-29T02:39:21Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593255627931651",
+        "base_account": "GCGQVBVEQG5ZM65GNR3LIQX6ZPPC2VRCXEROTF3EUCEQLZQ3TBLCSDWG",
+        "base_amount": "6.3859101",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "10.0000000",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "100000000",
+          "d": "63859101"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GAZIZTJIFIWYFK3KLOOGKU7QXL7PYZK6TNI5Q5IKM4OXHRZ2QUJYEMUW"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907237200564226"
+          }
+        },
+        "id": "27907237200564226-0",
+        "paging_token": "27907237200564226-0",
+        "ledger_close_time": "2026-12-29T02:39:21Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593255627952130",
+        "base_account": "GAZIZTJIFIWYFK3KLOOGKU7QXL7PYZK6TNI5Q5IKM4OXHRZ2QUJYEMUW",
+        "base_amount": "6833.4052141",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "10700.0000000",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "107000000000",
+          "d": "68334052141"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GBNL3C2C3TRCHX43J7GVV7F3DM6ICEKHAV46WCQ7IL66AZMGALKRATGW"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907245790498817"
+          }
+        },
+        "id": "27907245790498817-0",
+        "paging_token": "27907245790498817-0",
+        "ledger_close_time": "2026-12-29T02:39:31Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593264217886721",
+        "base_account": "GBNL3C2C3TRCHX43J7GVV7F3DM6ICEKHAV46WCQ7IL66AZMGALKRATGW",
+        "base_amount": "200.0000000",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "313.1446828",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "3131446828",
+          "d": "2000000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907245790511105"
+          }
+        },
+        "id": "27907245790511105-0",
+        "paging_token": "27907245790511105-0",
+        "ledger_close_time": "2026-12-29T02:39:31Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593264217899009",
+        "base_account": "GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI",
+        "base_amount": "100.0000000",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "156.5718566",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "1565718566",
+          "d": "1000000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907245790519297"
+          }
+        },
+        "id": "27907245790519297-0",
+        "paging_token": "27907245790519297-0",
+        "ledger_close_time": "2026-12-29T02:39:31Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593264217907201",
+        "base_account": "GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI",
+        "base_amount": "100.0000000",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "156.5715335",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "1565715335",
+          "d": "1000000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907245790531585"
+          }
+        },
+        "id": "27907245790531585-0",
+        "paging_token": "27907245790531585-0",
+        "ledger_close_time": "2026-12-29T02:39:31Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593264217919489",
+        "base_account": "GBFTBFNFHXTBHBAXJP5RTYYGN5VZTVEETHIMGRVJJORZ4HQHXEQGKYRI",
+        "base_amount": "100.0000000",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "156.5712105",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "1565712105",
+          "d": "1000000000"
+        }
+      },
+      {
+        "_links": {
+          "self": {
+            "href": ""
+          },
+          "base": {
+            "href": "https://horizon-testnet.stellar.org/accounts/GDNNNRBX62AQXQ6PQC455CICQ7ZLOVC6L2TMDX2P53EBV5R2IE23GUAV"
+          },
+          "counter": {
+            "href": "https://horizon-testnet.stellar.org/liquidity_pools/4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f"
+          },
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/27907284445175811"
+          }
+        },
+        "id": "27907284445175811-0",
+        "paging_token": "27907284445175811-0",
+        "ledger_close_time": "2026-12-29T02:40:16Z",
+        "trade_type": "liquidity_pool",
+        "liquidity_pool_fee_bp": 30,
+        "base_offer_id": "4639593302872563715",
+        "base_account": "GDNNNRBX62AQXQ6PQC455CICQ7ZLOVC6L2TMDX2P53EBV5R2IE23GUAV",
+        "base_amount": "3896.1512078",
+        "base_asset_type": "native",
+        "counter_liquidity_pool_id": "4cd1f6defba237eecbc5fefe259f89ebc4b5edd49116beb5536c4034fc48d63f",
+        "counter_amount": "6100.0000000",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USDC",
+        "counter_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "base_is_seller": false,
+        "price": {
+          "n": "61000000000",
+          "d": "38961512078"
+        }
+      }
+    ]
+  }
+}
