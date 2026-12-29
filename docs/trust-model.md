@@ -27,7 +27,7 @@ validators' signatures on ledger N+1
 | Do the headers form a chain? | yes | Each has the SHA-256 of the one before it, and the next number |
 | Did the validators sign? | yes | Ed25519 over the network ID, the message type and the statement |
 | Are they enough? | yes | They satisfy every threshold in the quorum set. Each of them names this same quorum set in its vote, so they are a quorum by their own rules too. The quorum set must be one that Stellar Core would accept. Signatures are not just counted: see [below](#why-fourteen-signatures-are-not-always-enough) |
-| Did they vote for the same thing? | yes | Only final votes (`EXTERNALIZE`) count: for the right ledger, all for one value |
+| Did they vote for the same thing? | yes | Only final votes (`EXTERNALIZE`) count: for the right ledger, all for one value. The host has to give them sorted by the validator's key, one from each, or the guest answers `VotesOutOfOrder` |
 | Did they check the transactions themselves? | **no** | Stellar Core sends a final vote only after it has. The guest cannot see which software a validator runs |
 | Was consensus reached properly? | **no** | The guest does not see the earlier rounds of voting, or whether other validators agreed on something else. **This is not a full check of the Stellar Consensus Protocol** |
 | Are these validators honest? | **no** | This is the assumption everything rests on |

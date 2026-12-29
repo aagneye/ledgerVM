@@ -92,7 +92,7 @@ The 800 quarter hours are those from 20 December 2026, 09:00 UTC, to 28 December
 
 What a limit costs: if it is too strict, prices are refused and the last one gets too old. Then `fresh_price()` and `lastprice()` stop answering. For a lending contract that is better than a wrong price, but it has to be ready for it.
 
-The contract refuses settings that switch a check off, but not all that are too loose. It accepts a `max_age_ms` of a hundred years, and a `min_base_volume` of 1. A `min_duration_ms` as long as `max_age_ms` is accepted too, and then no price can arrive in time.
+The contract refuses some settings that switch a check off, such as a `min_base_volume` of 0, but not all that are too loose. It accepts a `max_age_ms` of a hundred years, and a `min_base_volume` of 1. A `min_duration_ms` as long as `max_age_ms` is accepted too, and then no price can arrive in time.
 
 ## Reading the price
 
@@ -105,6 +105,24 @@ The contract refuses settings that switch a check off, but not all that are too 
 | `config()` | All settings |
 
 A `Price` has `twap` and `vwap` with 14 decimals (11463520069854 is 0.11463520069854), `start_ms` and `end_ms`, `start_ledger` and `end_ledger`, `trade_count`, `base_volume` and `quote_volume` in 10⁻⁷, `checkpoint_id`, `journal_digest`, and `accepted_at`, the ledger in which this contract accepted it.
+
+### From your own contract
+
+[`contracts/example_lending`](../contracts/example_lending/src/lib.rs) is a small contract to copy. It asks this one what XLM is worth, and says how much somebody may borrow. Its tests run it against this contract, the real verifier and a real proof. The core of it:
+
+```rust
+let oracle = PriceFeedClient::new(&env, &oracle);
+let last = oracle.lastprice(&Asset::Stellar(collateral));
+let price = last.ok_or(Error::NoPrice)?.price; // too old, or none yet: do not lend
+let value = amount * price / 10i128.pow(oracle.decimals());
+```
+
+- Copy [`sep40.rs`](../contracts/example_lending/src/sep40.rs) into your project. It needs nothing but `soroban-sdk`.
+- **Do not add the crate `price-consumer` to your contract.** Its functions would become functions of your contract too.
+- **Be ready for no price**, and keep a way to change the oracle's address: [why](#when-the-validators-or-the-program-change).
+- Check that the oracle prices the right pair the right way round, as the example does.
+
+To check a proof file in a Rust program, use `Artifact::verify` from [`crates/proof-artifact`](../crates/proof-artifact). That alone does not make a price true: compare the journal's network and validators too, as [`cli/src/prices.rs`](../cli/src/prices.rs) does.
 
 ### With SEP-40
 
@@ -180,7 +198,7 @@ Compare `config` with what you meant before anyone reads a price from it: nothin
 
 ## One on testnet
 
-Created by `scripts/demo.sh` on 29 December 2026, with its loose limits. It holds the price of [Milestone 8's proof](../proofs/milestone-8/testnet-6497651-6497662).
+Created by `scripts/demo.sh` on 29 December 2026, with its loose limits: a `max_age_ms` of ten years, so `fresh_price()` will go on giving this old price. It holds the price of [Milestone 8's proof](../proofs/milestone-8/testnet-6497651-6497662).
 
 | | |
 |---|---|

@@ -26,12 +26,14 @@ Only two of these decide something: the **guest** and the **price contract**, wi
 |---|---|---|
 | `crates/stellar-auth` | Checks signatures, the hash chain and the results of ledgers | Trust anything the host says |
 | `crates/sdex-prices` | Takes the trades of one pair out of checked results, and works out TWAP and VWAP with whole numbers only | Read results that `stellar-auth` has not checked |
+| `crates/ledger-vm-core` | The journal that `stellar-auth` gives, and what the first guest reads. All three guests contain it | Change without new image IDs |
 | `crates/price-journal` | The 292 bytes a proof commits to. The guest writes them and the contract reads them with this same code | Depend on anything else, so that both can use it |
 | `methods/price-guest` | Joins the three above in the zkVM. Its image ID is in `methods/price-guest/IMAGE_ID` | Change without a new image ID |
 | `crates/stellar-archive`, `host` | Reads archive files, runs the guest, makes proofs | Decide whether anything is true |
 | `crates/proof-artifact`, `cli` | The proof file, and the command that checks one | Trust a value from the file. The image ID and the setup are built in |
 | `contracts/groth16-verifier` | Nethermind's verifier, with RISC Zero 3.2.0's settings | |
 | `contracts/price_consumer` | Keeps the last price that has a proof and is within its limits | Have an admin |
+| `contracts/example_lending` | An example to copy: reads such a price through SEP-40 | Be used with real money as it is |
 
 There are two older parts. `methods/guest` with `contracts/consumer_twap` was the first test of a proof on Stellar, and that contract is on testnet. `methods/stellar-guest` checks ledgers without working out prices. Both stay, so that everything recorded about them can still be checked.
 
@@ -66,4 +68,22 @@ There are two older parts. `methods/guest` with `contracts/consumer_twap` was th
 
 ## Adding another calculation
 
-The checks on the ledgers do not know about prices. A new program would use `stellar-auth` for the ledgers, do its own work on the checked results, and write its own journal. It needs a new guest in `methods`, and a contract that knows its image ID and journal. Nobody has done this yet.
+The checks on the ledgers do not know about prices, so another program can use them. [`count_transactions.rs`](../crates/stellar-archive/examples/count_transactions.rs) is a small one that runs. This is its core:
+
+```rust
+// First check everything. Until this line, all of `input` may be a lie.
+let checked = stellar_auth::check(input)?;
+// Then read the same bytes again. Now they are Stellar's.
+let evidence = Evidence::decode(input)?;
+```
+
+- **Always call `check` first, on the same bytes.** Checked and unchecked ledgers have the same type, so the compiler does not notice if you forget it. `check_chain` and `check_consensus` are only halves of it: neither is enough alone.
+- **Publish `checked` with your result.** It holds the network and the hash of the quorum set. Whoever reads the result has to compare both with ones they trust: [why](trust-model.md#what-you-have-to-check).
+
+For a proof on Stellar, it then needs:
+
+1. A guest of its own in `methods`, like `methods/price-guest`: a `main` that reads the input, calls your function and commits the journal. List it in `methods/Cargo.toml` and `methods/build.rs`, and add it to `Guest` in `host/src/prover.rs`.
+2. A journal with a fixed layout, like `crates/price-journal`, that the guest writes and the contract reads.
+3. A contract that knows the image ID, the network and the quorum set, like `contracts/price_consumer`. Do not start from `contracts/consumer_twap`: it does not look at who signed.
+
+Nobody has gone all the way with another calculation yet.
