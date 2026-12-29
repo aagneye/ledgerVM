@@ -67,13 +67,16 @@ stellar keys public-key "$STELLAR_ACCOUNT" >/dev/null 2>&1 || quietly keys gener
 # Every time, because these networks are reset now and then.
 quietly keys fund "$STELLAR_ACCOUNT"
 verifier=$(quietly contract deploy --wasm "$build/groth16_verifier.wasm")
-consumer=$(quietly contract deploy --wasm "$build/price_consumer.wasm" -- --config "${settings%\}}
-  , \"verifier\": \"$verifier\"
-  , \"max_age_ms\": $max_age_ms
-  , \"min_duration_ms\": $min_duration_ms
-  , \"min_base_volume\": \"$min_base_volume\"
-  , \"max_deviation_bps\": $max_deviation_bps
-}")
+price_contract() { # <how much must have been traded>
+  quietly contract deploy --wasm "$build/price_consumer.wasm" -- --config "${settings%\}}
+    , \"verifier\": \"$verifier\"
+    , \"max_age_ms\": $max_age_ms
+    , \"min_duration_ms\": $min_duration_ms
+    , \"min_base_volume\": \"$1\"
+    , \"max_deviation_bps\": $max_deviation_bps
+  }"
+}
+consumer=$(price_contract "$min_base_volume")
 echo "Verifier: $explorer/contract/$verifier"
 echo "Prices:   $explorer/contract/$consumer"
 echo "Limits:   $max_age_ms ms old, $min_duration_ms ms long, $min_base_volume traded, $max_deviation_bps bps apart"
@@ -103,6 +106,13 @@ quietly contract invoke --id "$consumer" --send yes -- submit --seal "$seal" --j
 printf '%-16s %s\n' accepted "the real proof, in a transaction"
 refused 3 AlreadyAccepted "the real proof a second time" "$seal" "$journal"
 
+echo "== The same proof, for a contract that wants a busier market"
+# The volume is in the 32 digits before the quote's volume, the TWAP, the VWAP and the decimals.
+# Any real one fits in the last 16 of them.
+traded=$((16#${journal:464:16}))
+stricter=$(price_contract $((traded * 10)))
+consumer=$stricter refused 17 VolumeTooSmall "a valid proof, but this one asks for ten times the trading" "$seal" "$journal"
+
 echo "== The price, read from the contract"
 price=$(quietly contract invoke --id "$consumer" --send no -- fresh_price)
 echo "$price"
@@ -114,4 +124,4 @@ decimals() {
   while [ ${#n} -lt 15 ]; do n=0$n; done
   echo "${n:0:$((${#n} - 14))}.${n:$((${#n} - 14))}"
 }
-echo "1 $base = $(decimals twap) $quote by time, $(decimals vwap) by volume"
+echo "1 ${base/#native/XLM} = $(decimals twap) $quote by time, $(decimals vwap) by volume"
