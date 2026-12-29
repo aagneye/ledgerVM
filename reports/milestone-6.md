@@ -2,9 +2,9 @@
 
 28 December 2026. Goal from the brief: prove the final guest of Milestone 5 with RISC Zero 3.2.0, keep the STARK proof from before the last step, make the Groth16 proof that a contract can check, and check both with a program that cannot make one.
 
-## 1. Verdict: PARTIAL
+## 1. Verdict: PASS
 
-The proof is made, and everything the next milestones need is done. Two of the brief's fifteen points are open: they ask for the Azure server with its GPU, which costs money while it runs and stays off until the project's owner says yes. The proof was made on the laptop's processor instead, so nothing waits for the server.
+The proof was made on the laptop's processor on 28 December. The brief also asks for one on the Azure server with its graphics card. That costs money, so it had to wait for the owner's yes, which came on 29 December. The server then proved the same ledgers in 23 seconds instead of 24 minutes, and the result says the same: [section 6](#on-the-azure-server).
 
 ## 2. The proofs
 
@@ -61,7 +61,7 @@ The program that checks proofs contains no prover. It was built twice, on two sy
 | `stark.json` | 0.18 s |
 | Milestone 2's two proofs | 0.15 s each, still valid |
 
-Both systems are on the same laptop. No second computer has checked the proof yet.
+Both systems are on the same laptop. On 29 December the Azure server, a second computer, checked both files too: `VALID`.
 
 What it prints agrees with Milestone 5's run without a proof: the same 292 bytes of journal, and the same prices. With `RISC0_DEV_MODE=1`, RISC Zero's switch for fake proofs, the program stops and checks nothing.
 
@@ -75,9 +75,31 @@ One run on the Windows laptop, in WSL2: AMD Ryzen 7 5800H, 16 threads, 7,642 MiB
 | Most memory in use on all of Linux | 5,563 MiB | 7,619 MiB | |
 
 - 2,362,090 cycles of work, 2,883,584 with padding, in 6 pieces.
-- **Four ledgers are about 20 seconds of testnet.** So this laptop proves about 70 times slower than ledgers close. A price this fresh needs a much faster machine, and we have not measured one on this guest.
-- GPU time and GPU memory: **not measured for this guest**. For the tiny guest of Milestone 2, a Tesla T4 needed 10 seconds and 6,895 MiB. That says nothing about this one.
+- **Four ledgers are about 20 seconds of testnet.** So this laptop proves about 70 times slower than ledgers close.
 - An earlier attempt was stopped after 14 minutes, because the laptop's disk was nearly full. It left no broken file, and the second attempt started from the beginning.
+
+### On the Azure server
+
+29 December 2026, with the code of `ff12313`, built from nothing: Ubuntu 22.04, AMD EPYC 7V12 with 64 threads, 433 GB of memory, four Tesla T4 with driver 610.43.02 and CUDA 12.8. One proof uses one card. The disk was checked first: 2.6 TB were free on the server's scratch disk, and everything was put there.
+
+```bash
+./scripts/prove-prices.sh --gpu testnet test-data/testnet 6473657 6473660 \
+  native USDC:GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU my-proof
+```
+
+| The same four ledgers | Laptop, no graphics card | Server, one Tesla T4 |
+|---|---|---|
+| STARK step | 1,274 s | 15 s |
+| Groth16 step | 157 s | 8 s |
+| Both | 23 min 53 s | 23 s |
+| The whole command, with reading the ledgers and checking the proofs | not timed | 34 s |
+| Most memory in use on the card | none | 10,171 MiB |
+| Most memory in use on the computer | 7,619 MiB | 8,050 MiB, with two other proofs beside it |
+
+- We ran it twice. Both runs took 15 and 8 seconds.
+- **The proof says the same as the laptop's:** the same image ID, the same 292 bytes of journal, digest `083ba95d04af9a08e86470c2d6e66da2a028f5ddc4363b93663286852e26fcd5`, and the same seal version, `2f34b762`. The laptop's own verifier says `VALID` to it.
+- The proofs above stay as they are. The server's copies are not in this repository, because they prove the same thing.
+- Longer ranges, mainnet and four cards at once are in [Milestone 10](milestone-10.md#with-graphics-cards).
 
 ## 7. Refused
 
@@ -103,7 +125,7 @@ A review of the new code found five more things. For the first three, a test fai
 
 ## 8. Tests
 
-`scripts/check.sh` on Linux, at commit `6f2c8de`: **230 passed, 0 failed, 0 skipped.** That commit also has the code of Milestones 7 and 8 and the random tests of Milestone 9, so this one run covers all earlier milestones too. It built the three guests in their container and compared their image IDs with the recorded ones.
+`scripts/check.sh` on Linux, at commit `6f2c8de`: **230 passed, 0 failed, 0 skipped.** The Azure server gave the same on 29 December, with the final code. That commit also has the code of Milestones 7 and 8 and the random tests of Milestone 9, so this one run covers all earlier milestones too. It built the three guests in their container and compared their image IDs with the recorded ones.
 
 The tests on proofs are these:
 
@@ -151,16 +173,16 @@ cargo test --locked -p ledger-vm-host --test price_proof
 |---|---|---|---|
 | 1 | Verify the final Milestone 5 source and image ID | PASS | The guest built here has the ID in `methods/price-guest/IMAGE_ID` |
 | 2 | Keep all identities of Milestones 2 and 4 | PASS | No file of those guests or proofs changed since `7d0b9eb`, and the tests compare all three IDs |
-| 3 | Check the Azure server's disk before using it | **BLOCKED** | The server is off. Starting it costs money and needs the owner's yes |
-| 4 | Use the Azure server and its Tesla T4 | **BLOCKED** | The same |
-| 5 | Verify the RISC Zero 3.2.0 proving settings | PASS for the CPU, not checked for the GPU | Versions are pinned, and the seal begins with 3.2.0's selector |
-| 6 | Make the STARK proof | PASS | 1,274 s |
+| 3 | Check the Azure server's disk before using it | PASS | 2.6 TB free on the scratch disk. The system disk is 96% full and was not used |
+| 4 | Use the Azure server and its Tesla T4 | PASS | [Section 6](#on-the-azure-server) |
+| 5 | Verify the RISC Zero 3.2.0 proving settings | PASS | Versions are pinned, and the seals from the processor and from the graphics card begin with 3.2.0's selector |
+| 6 | Make the STARK proof | PASS | 1,274 s on the laptop, 15 s on the server |
 | 7 | Save it on its own, before the last step | PASS | `stark.json` is written before the Groth16 step starts |
-| 8 | Make the Groth16 proof | PASS | 157 s |
+| 8 | Make the Groth16 proof | PASS | 157 s on the laptop, 8 s on the server |
 | 9 | Verify it independently | PASS | [Section 5](#5-independent-verification) |
 | 10 | Verify it from a clean environment | PASS | A new clone, built from nothing, on another operating system |
-| 11 | CPU as a fallback | PASS | It was all made on a CPU |
-| 12 | Measure time, memory, GPU memory, proof size and verification time | PARTIAL | All but GPU memory |
+| 11 | CPU as a fallback | PASS | The proofs in this repository were made on a CPU |
+| 12 | Measure time, memory, GPU memory, proof size and verification time | PASS | Sections 2, 5 and 6 |
 | 13 | Refuse invalid and corrupted proofs | PASS | [Section 7](#7-refused) |
 | 14 | Confirm the journal's digest and the public values | PASS | Equal to Milestone 5's, compared by a test |
 | 15 | Fixed file names. Never overwrite Milestone 2's proofs | PASS | The prover refuses to overwrite any proof, and a test tries it |
