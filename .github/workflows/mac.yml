@@ -1,0 +1,15 @@
+name: mac
+
+# Apart from "check", because GitHub sometimes has no Mac free and then cancels the job.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  without-docker:
+    uses: ./.github/workflows/without-docker.yml
+    with:
+      os: macos-15

@@ -8,24 +8,10 @@ permissions:
   contents: read
 
 jobs:
-  # What a new contributor can run: Rust and Node.js are enough.
   without-docker:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: cargo fmt --all --check
-      - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
-      - run: cargo test --locked
-        working-directory: contracts
-      - run: cargo build --release --locked --target wasm32v1-none
-        working-directory: contracts
-      - run: node scripts/check-prices.mjs --saved
+    uses: ./.github/workflows/without-docker.yml
+    with:
+      os: ubuntu-24.04
 
   # Also builds the guests in their pinned container and compares their image IDs.
   everything:
