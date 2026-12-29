@@ -30,7 +30,7 @@ The values in `parameters.json` are those of [RISC Zero 3.2.0](https://github.co
 | Data | From |
 |---|---|
 | Ledgers in `test-data` (`.xdr` files) | The history archives of the Stellar Development Foundation, history.stellar.org. [`test-data/README.md`](test-data/README.md) says which ones |
-| `horizon-trades.json` in `test-data` | The foundation's public server, horizon.stellar.org |
+| `horizon-trades.json` in `test-data` | The foundation's public servers, horizon.stellar.org and horizon-testnet.stellar.org |
 | `quorum-sets/testnet.json` | Settings published with [stellar-core v30.0.0](https://github.com/stellar/stellar-core/blob/v30.0.0/docs/stellar-core_testnet.cfg), Apache-2.0 |
 | `quorum-sets/pubnet.json` | Settings published in [stellar/packages](https://github.com/stellar/packages/blob/54046c5c4f9b5804924ed6b3215d452e3909fa16/docs/examples/pubnet-validator-full/stellar-core.cfg), Apache-2.0 |
 

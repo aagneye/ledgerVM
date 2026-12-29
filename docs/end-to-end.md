@@ -4,7 +4,7 @@ The whole way, in four commands. Each step can be run again, and each checks wha
 
 | Step | Command | Where it runs | What it needs |
 |---|---|---|---|
-| 1. Get the ledgers | `scripts/fetch-ledgers.sh` | any computer | Rust, curl, internet |
+| 1. Get the ledgers | `scripts/fetch-ledgers.sh` | any computer with a bash shell | Rust, curl, gunzip, internet |
 | 2. Prove the price | `scripts/prove-prices.sh` | x86_64 Linux, or WSL2 | the tools from `scripts/setup-linux.sh`, Docker, 16 GB of memory, 20 GB of disk |
 | 3. Check the proof | `ledgervm verify` | any computer | Rust |
 | 4. Put it in a contract | `scripts/price-on-stellar.sh` | any computer with a bash shell | Rust, [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.1.0, and Docker for a network of your own |
@@ -34,7 +34,7 @@ stellar network health --network local
 
 To skip the proof, run `./scripts/demo.sh local`. It uses a finished one. Without `local`, it does the same on Stellar's testnet.
 
-If nobody traded the pair in those ledgers, step 2 stops before proving with `NoTrades`. Take more ledgers, or others.
+If nobody traded the pair in those ledgers, step 2 stops before proving with `NoTrades`. Twelve testnet ledgers are one minute, so that happens now and then. Take more ledgers, or newer ones.
 
 ## If something goes wrong
 
@@ -64,7 +64,7 @@ No setting changes what a proof or a contract accepts, except the four limits of
 | `LEDGERVM_MIN_BASE_VOLUME` | `price-on-stellar.sh` | New contract: how much must have been traded, in 0.0000001 | 1 |
 | `LEDGERVM_MAX_DEVIATION_BPS` | `price-on-stellar.sh` | New contract: how far TWAP and VWAP may be apart, in 0.01% | 100 |
 | `STELLAR_ACCOUNT` | `price-on-stellar.sh` | The key that pays, by its name in the Stellar CLI | `ledgervm-demo`, created if missing |
-| `CARGO_TARGET_DIR` | all | Where Rust puts what it builds | `target` |
+| `CARGO_TARGET_DIR` | all | Where Rust puts what it builds | `target`, and `contracts/target` for the contracts |
 | `RUST_LOG`, `RISC0_INFO` | `run-prices.sh` | How much RISC Zero reports about a run | set by the script |
 
 The scripts set `STELLAR_RPC_URL` and `STELLAR_NETWORK_PASSPHRASE` themselves, whatever they were before. Otherwise a forgotten value could send the transactions somewhere else than the command says.

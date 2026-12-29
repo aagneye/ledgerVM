@@ -20,7 +20,7 @@ Five risks stay open. None can be repaired in this repository alone.
 |---|---|---|
 | **The archive**, or anyone between it and you | send wrong, missing or invented ledgers | The guest: signatures, hash chain, result hashes. A changed ledger gives no proof |
 | **Whoever runs the prover** | choose ledgers and votes, change every input, change the program | The guest checks every input. Another program has another image ID. The ledgers, the network and the validators are in the journal. The choice of ledgers is **not** stopped, only limited |
-| **Whoever passes on a proof file** | change any byte, add text that looks like a result | `ledgervm verify`: every field is compared with values built into the program, and it never repeats text from a refused file |
+| **Whoever passes on a proof file** | change any byte, add text that looks like a result | `ledgervm verify`: the proof, the program, the journal, the version and the setup are checked with values built into the command, and it never repeats text from a refused file. Three fields are the prover's own notes, and [proving.md](proving.md) says which |
 | **Someone who invents validators** | get a valid proof about ledgers that never existed | Nothing in the proof itself. The command and the contract compare the validators' hash with one they were given |
 | **Whoever sends to the contract** | send anything, in any order, again and again | The checks in [price-consumer.md](price-consumer.md#what-it-checks). A refused price changes nothing |
 | **Whoever created the contract** | choose loose limits or a wrong verifier | Nothing afterwards: there is no admin. Read `config()` before you use a contract |
@@ -42,18 +42,18 @@ Every line is a test in this repository. They run with `scripts/check.sh`.
 | Contract | all limits on both sides of the boundary, repeats, older prices, future ledgers, a verifier that stops or answers oddly, bad settings | `contracts/price_consumer/tests` |
 | Interrupted and repeated runs | a folder of another request, a cut file, an overwritten proof | `host/tests/commands.rs` |
 
-The random tests take seconds by default. For a longer run:
+The random tests take about a minute by default. For a longer run, which takes a few minutes:
 
 ```bash
-LEDGERVM_FUZZ_SEED=7 LEDGERVM_FUZZ_ROUNDS=1000000 cargo test --release --locked \
+LEDGERVM_FUZZ_SEED=7 LEDGERVM_FUZZ_ROUNDS=60000 cargo test --release --locked \
   -p price-journal -p sdex-prices -p proof-artifact --test fuzz
 ```
 
-A failure names its seed and round.
+A failure in the tests of prices and proof files names its seed and round. For the journal the seed is the one you gave, or the fixed one.
 
 ## Known faults in the libraries
 
-All versions in all lockfiles were compared with osv.dev and with GitHub's advisories. Both critical ones for RISC Zero ([GHSA-2hwm-f3w3-mqh4](https://github.com/risc0/risc0/security/advisories/GHSA-2hwm-f3w3-mqh4), [GHSA-g6qg-9j8p-7j87](https://github.com/risc0/risc0/security/advisories/GHSA-g6qg-9j8p-7j87)) are repaired in the version used here, and so is CVE-2026-32322 in Soroban's SDK. The rest, none of which we found a way to reach:
+All versions in all lockfiles were compared with osv.dev and with GitHub's advisories. The two critical ones of 2026 for RISC Zero ([GHSA-2hwm-f3w3-mqh4](https://github.com/risc0/risc0/security/advisories/GHSA-2hwm-f3w3-mqh4), [GHSA-g6qg-9j8p-7j87](https://github.com/risc0/risc0/security/advisories/GHSA-g6qg-9j8p-7j87)) are repaired in the version used here, and so are older ones, and CVE-2026-32322 in Soroban's SDK. The rest, none of which we found a way to reach:
 
 | Package | Advisory | Where | Why it does not matter here |
 |---|---|---|---|
@@ -62,8 +62,8 @@ All versions in all lockfiles were compared with osv.dev and with GitHub's advis
 | `stellar-xdr` 25.0.0 | GHSA-x57h-xx53-v53w, GHSA-3xhm-p452-9wjh | contracts, build tools and tests only | Only in reading saved test snapshots, and there are none |
 | `soroban-env-host` 25.2.2 | GHSA-pm4j-7r4q-ccg8, low | contract tests | Not in the compiled contract |
 | `heapless` 0.7.17 and 0.8.0 | RUSTSEC-2026-0574 to 0582 | through RISC Zero and `stellar-strkey` | No use found. Not followed function by function |
-| `ruzstd` 0.7.3 | RUSTSEC-2026-0344 | host and command | Only for reading program files, and those are ours |
-| `rsa` 0.9.10 | RUSTSEC-2023-0071, timing | host and command, through RISC Zero's installer library | There is no private key |
+| `ruzstd` 0.7.3 | RUSTSEC-2026-0344 | host | Only for reading program files, and those are ours |
+| `rsa` 0.9.10 | RUSTSEC-2023-0071, timing | host, through RISC Zero's installer library | There is no private key |
 | `tracing-subscriber` 0.2.25 | RUSTSEC-2025-0055 | host, guests | It writes no log here |
 
 `atomic-polyfill`, `bincode` 1.3.3, `chrono` 0.4.46, `derivative`, `number_prefix` and `paste` have no maintainer any more. No fault is known in them.

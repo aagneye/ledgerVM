@@ -33,7 +33,7 @@ The distance between the averages is measured against the VWAP: `|TWAP - VWAP|` 
 
 A contract sees the time in whole seconds. So a price can be up to one second older than `max_age_ms` before the contract notices.
 
-After an accepted price, the contract stores it, publishes the event `Accepted` with the journal's digest and the price, and keeps itself and the price in live storage for at least 30 more days. After that Stellar archives them, and restores them when somebody needs them.
+After an accepted price, the contract stores it, publishes the event `accepted` with the journal's digest and the price, and keeps itself and the price in live storage for at least 30 more days. After that Stellar archives them, and restores them when somebody needs them.
 
 ## Error codes
 
@@ -86,7 +86,7 @@ They are given once, as one `Config`. These are our suggestions for the price of
 | `min_base_volume` | 50000000000, which is 5,000 XLM | 702 of 800 quarter hours had more |
 | `max_deviation_bps` | 100, which is 1% | In 677 of 800 quarter hours the highest and the lowest price were closer than that, so the averages were too |
 
-The 800 quarter hours are those from 20 to 28 December 2026, from Horizon's trade statistics. That is eight days of one market. Look at your own pair before you choose.
+The 800 quarter hours are those from 20 December 2026, 09:00 UTC, to 28 December, 17:00 UTC, from Horizon's trade statistics. That is eight days of one market. Look at your own pair before you choose.
 
 **One hour is too short for the laptop we proved on.** It needed 24 minutes for four testnet ledgers, and a quarter of an hour of mainnet is about 180 much fuller ones. A faster prover has not been measured. If a proof takes too long, raise `max_age_ms`, and do not shorten the average to save time.
 
@@ -108,7 +108,7 @@ A `Price` has `twap` and `vwap` with 14 decimals (11463520069854 is 0.1146352006
 
 ### With SEP-40
 
-[SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md) is Stellar's standard interface for price oracles. A contract that reads prices this way needs no change.
+[SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md) is Stellar's standard interface for price oracles. A contract that reads prices this way can call it without new code. Check two things first: how old a price it accepts, and whether it can be pointed to another oracle later. This contract prices one pair, so a reader with many assets needs one contract for each, and something that joins them. No lending contract has read from it yet.
 
 | Function | Answer |
 |---|---|

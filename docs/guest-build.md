@@ -15,7 +15,7 @@ Each guest has an image ID of its own, and an older one stays when a newer one i
 |---|---|---|---|---|
 | Tiny guest, `methods/guest` | 1 | the hash of its input | [`methods/IMAGE_ID`](../methods/IMAGE_ID) | the proofs in `proofs/milestone-2`, and the contract on testnet |
 | Stellar guest, `methods/stellar-guest` | 4 | [version 1](trust-model.md#the-journal-of-the-stellar-guest-version-1) | [`methods/stellar-guest/IMAGE_ID`](../methods/stellar-guest/IMAGE_ID) | none yet |
-| Price guest, `methods/price-guest` | 5 | [version 2](prices.md#the-journal-version-2) | [`methods/price-guest/IMAGE_ID`](../methods/price-guest/IMAGE_ID) | none yet |
+| Price guest, `methods/price-guest` | 5 | [version 2](prices.md#the-journal-version-2) | [`methods/price-guest/IMAGE_ID`](../methods/price-guest/IMAGE_ID) | the proofs of prices in `proofs`, and [the price contract on testnet](price-consumer.md#one-on-testnet) |
 
 A test fails if a build gives any other image ID. If one changes, find out why, then record the new one. A guest's changes with any code it uses, even if a line only moves: the program holds the line numbers of its checks. For the Stellar guest that is `crates/stellar-auth` and `crates/ledger-vm-core`, and for the price guest also `crates/sdex-prices` and `crates/price-journal`. The tiny guest's must not change: the committed proofs and the contract on testnet belong to it.
 
