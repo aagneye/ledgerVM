@@ -13,7 +13,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 4 | Stellar's ledgers checked inside the guest | PASS | `124993d` to `f805a8e` | [report](../docs/milestone-4.md) |
 | 5 | Trades from those ledgers, with TWAP and VWAP | PASS | `f805a8e` to `428c592`, then documents | [report](milestone-5.md) |
 | 6 | A real proof of the price guest | PARTIAL | `7d0b9eb` to `b8b532d`, then the report | [report](milestone-6.md) |
-| 7 | A second consumer contract, for prices | not finished | | |
+| 7 | A second consumer contract, for prices | PASS | `323889c` and `d4360a3`, then the report | [report](milestone-7.md) |
 | 8 | One full run, from ledgers to a contract | | | |
 | 9 | Security review, fuzzing and attack tests | | | |
 | 10 | Speed, limits and recovery | | | |
@@ -75,4 +75,13 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 - **Not checked:** the proof on a Mac.
 - **Security findings:** a review of the new code found five faults, all repaired and tested. None made a false proof pass.
 - **Earlier milestones:** still passing. Their image IDs and proofs are unchanged.
-- **Next:** Milestone 7 may start.
+- **Next:** Milestone 7 followed.
+
+## Milestone 7
+
+- **Built:** `contracts/price_consumer`, which keeps a price only with a valid proof and within limits set at its creation, and answers SEP-40.
+- **Mandatory tests:** 59 contract tests passed, 0 failed, on Windows and on Linux. 68 rules broken on purpose, each noticed by a test. The real proof of Milestone 6 is accepted, and more than 500 changed copies are refused.
+- **Not done:** a deployment. It is prepared and waits for the owner's yes.
+- **Security findings:** a valid price can be replaced by one that gets too old sooner, so prices can be held up, not falsified.
+- **Earlier milestones:** still passing. Both contracts on testnet still build to the same bytes.
+- **Next:** Milestone 8 may start.

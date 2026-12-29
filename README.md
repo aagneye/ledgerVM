@@ -4,15 +4,16 @@ Verifiable computation over Stellar ledger data. Rust runs off-chain inside a RI
 
 A proof shows that an approved program ran over the inputs it was given. It does not show that the inputs are real Stellar data, so LedgerVM checks that inside the program: against the validators' signatures, not by trusting a server. [docs/trust-model.md](docs/trust-model.md) says how, and whom you still have to trust. From ledgers checked that way it works out average prices of Stellar's own exchange: [docs/prices.md](docs/prices.md) has the rules.
 
-## Status (28 December 2026)
+## Status (29 December 2026)
 
-Milestone 6 of 12, as [the status file](reports/milestone-status.md) records. Three parts work, but they are not joined yet:
+Milestone 7 of 12, as [the status file](reports/milestone-status.md) records. The parts work, and Milestone 8 joins them:
 
 - A contract on Stellar's test network accepts a real Groth16 proof of a tiny guest, and refuses fakes. That guest only hashes its input.
 - A second guest checks real ledgers of testnet and mainnet.
 - A third guest makes the same checks, then takes the trades of two assets out of those ledgers and works out their average price over time (TWAP) and by volume (VWAP). There is [a real proof](proofs/milestone-6) of it, about four ledgers of testnet.
+- A second contract accepts that proof and keeps the price, in tests. It is on no public network yet.
 
-No contract accepts that proof yet. Exchanges that run as contracts (Soroban AMMs) are not included.
+Exchanges that run as contracts (Soroban AMMs) are not included.
 
 | # | Goal | State |
 |---|---|---|
@@ -23,7 +24,7 @@ No contract accepts that proof yet. Exchanges that run as contracts (Soroban AMM
 | 4 | Stellar ledger data checked inside the guest | [done](docs/milestone-4.md), as a run without a proof |
 | 5 | Trades taken from that data, with TWAP and VWAP | [done](reports/milestone-5.md), as a run without a proof |
 | 6 | A real proof of the price guest, checked by a separate program | [the proof is done](reports/milestone-6.md); a run on a GPU server is not |
-| 7 | A second consumer contract that reads the prices and checks them | |
+| 7 | A second consumer contract that reads the prices and checks them | [done](reports/milestone-7.md), not deployed |
 | 8 | One full run, from real ledgers to a contract | |
 | 9 | Security review, fuzzing and attack tests | |
 | 10 | Speed, limits and recovery, measured | |
