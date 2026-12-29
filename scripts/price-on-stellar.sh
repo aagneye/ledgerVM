@@ -43,7 +43,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export STELLAR_NETWORK=$1 STELLAR_ACCOUNT=${STELLAR_ACCOUNT:-ledgervm-demo}
 field() { sed -n "s/^ *\"$1\": \"\(.*\)\",\{0,1\}\$/\1/p" "$2"; }
 
-echo "== The proof, checked on this machine"
+echo "== The proof, checked on this machine (the first build takes a minute or two)"
 ledgervm() { cargo run --release --locked -q -p ledgervm -- "$@"; }
 ledgervm verify "$proof"
 seal=$(field seal "$proof") journal=$(field journal "$proof")
@@ -54,9 +54,12 @@ echo "== A contract for $base in $quote, from ledgers of $network"
 settings=$(ledgervm settings "$network" "$base" "$quote")
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
+echo "Building the two contracts. The first time takes a few minutes ..."
 # Unlike `cargo build`, this leaves the path of Cargo's folder out of the files.
-stellar contract build --manifest-path contracts/Cargo.toml --locked --out-dir "$build" >/dev/null 2>"$build/log" ||
-  { cat "$build/log" && exit 1; }
+for package in groth16-verifier price-consumer; do
+  stellar contract build --manifest-path contracts/Cargo.toml --package $package --locked --out-dir "$build" >/dev/null 2>"$build/log" ||
+    { cat "$build/log" && exit 1; }
+done
 
 # Shows what the CLI reports only if it fails.
 quietly() { stellar "$@" 2>"$build/log" || { cat "$build/log" >&2 && return 1; }; }
@@ -104,3 +107,11 @@ echo "== The price, read from the contract"
 price=$(quietly contract invoke --id "$consumer" --send no -- fresh_price)
 echo "$price"
 grep -q "\"$(field journal_digest "$proof")\"" <<<"$price" || { echo "this is not the price that was proved" && exit 1; }
+# The contract keeps whole numbers. The last 14 digits are the decimals.
+decimals() {
+  local n
+  n=$(sed -n "s/.*\"$1\":\"\([0-9]*\)\".*/\1/p" <<<"$price")
+  while [ ${#n} -lt 15 ]; do n=0$n; done
+  echo "${n:0:$((${#n} - 14))}.${n:$((${#n} - 14))}"
+}
+echo "1 $base = $(decimals twap) $quote by time, $(decimals vwap) by volume"
