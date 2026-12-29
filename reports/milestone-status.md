@@ -17,7 +17,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 8 | One full run, from ledgers to a contract | PASS | `811c224` to `4a95836`, together with Milestones 7 and 9 | [report](milestone-8.md) |
 | 9 | Security review, fuzzing and attack tests | PASS | `0b14b07`, `f9d9d3a`, `5bf0821`, `84e4f5e` | [report](milestone-9.md) |
 | 10 | Speed, limits and recovery | PARTIAL | none on code | [report](milestone-10.md) |
-| 11 | Everything tested from scratch, then no more changes | | | |
+| 11 | Everything tested from scratch, then no more changes | PASS | frozen at `ff12313` | [report](milestone-11.md) |
 | 12 | Licence, documents and submission | | | |
 
 ## Milestone 0
@@ -111,3 +111,12 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 - **Findings:** the proof is slow, and nothing outside the guest can change that. Nothing was made faster, so nothing changed.
 - **Earlier milestones:** no code changed.
 - **Next:** Milestone 11 followed.
+
+## Milestone 11
+
+- **Frozen:** `ff12313` is the last commit with code. After it only documents and pictures change.
+- **Mandatory tests:** 230 passed, 0 failed, 0 skipped in Linux, and 194 in Windows, both from a new clone with empty build folders.
+- **Not checked:** a Mac or a second computer. The newest version of the demo on public testnet.
+- **Security findings:** nothing new.
+- **Earlier milestones:** still passing. Image IDs, proofs and the contracts on testnet are unchanged.
+- **Next:** Milestone 12 followed.
