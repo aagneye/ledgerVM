@@ -1,0 +1,26 @@
+[package]
+name = "example-lending"
+description = "An example contract that reads a LedgerVM price through SEP-40"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+# "rlib" is only for the tests.
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+# No LedgerVM crate: a contract that reads the price does not need one. Do not add
+# `price-consumer` here, or its functions become functions of your contract too.
+[dependencies]
+soroban-sdk = { workspace = true }
+
+# The tests run against the real price contract and the real verifier.
+[dev-dependencies]
+groth16-verifier = { path = "../groth16-verifier" }
+hex = { workspace = true }
+price-consumer = { path = "../price_consumer" }
+price-journal = { path = "../../crates/price-journal" }
+serde_json = "1"
+soroban-sdk = { workspace = true, features = ["testutils"] }
