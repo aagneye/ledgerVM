@@ -78,7 +78,7 @@ Both real proofs, made on this laptop without a graphics card, with `LEDGERVM_SE
 
 **Checked twice.** `ledgervm` on the laptop, which cannot make proofs, says `VALID` to all 26 files. For each range that is not in this repository, the second price program of Milestone 5 worked out the averages from Horizon's trades. All 292 bytes were the same as in the proof. For that we pointed it to other folders, let it read more than 200 trades, and had it leave out trades with nothing on one side. Horizon lists one of those in the 48 ledgers, 0.0000001 XLM for 0 USDC. It is the one difference in the rules that [Milestone 5](milestone-5.md) names, met here for the first time.
 
-**Check one yourself.** The proof of the 200 mainnet ledgers is [printed in full](../proofs/milestone-10/README.md), with the command that checks it. The files of the others are not in this repository: they came after the [freeze](milestone-11.md#2-the-freeze), and nothing here depends on them. These are the SHA-256 of all of them:
+**Check one yourself.** The proof of the 200 mainnet ledgers is in [proofs/milestone-10](../proofs/milestone-10/README.md), with the command that checks it. The files of the others are not in this repository, and nothing here depends on them. These are the SHA-256 of all of them:
 
 | Range | `proof.json` |
 |---|---|

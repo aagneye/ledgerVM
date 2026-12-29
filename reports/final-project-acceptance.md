@@ -54,7 +54,7 @@ Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run o
 | Last commit with code | `ff12313` |
 | Tests | 230 passed, 0 failed, 0 skipped |
 | Rules broken on purpose, one at a time | 142, each noticed by a test |
-| Real proofs | 6 files, all `VALID`. Their SHA-256 are in [Milestone 11](milestone-11.md#5-every-proof-and-program). One more, of a mainnet price, is [printed in full](../proofs/milestone-10/README.md) |
+| Real proofs | 6 files, all `VALID`. Their SHA-256 are in [Milestone 11](milestone-11.md#5-every-proof-and-program). Two more, of a mainnet price, are in [proofs/milestone-10](../proofs/milestone-10/README.md) |
 | Program that proves prices | image ID `e70c5bca23e571e18a138f2b9c3b50d21af462ec499782ccf82d8e41263d0ddc` |
 | Price contract on testnet | `CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE` |
 | Time for a proof on a laptop | 24 minutes for 4 testnet ledgers, 42 minutes for 12 |
