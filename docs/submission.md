@@ -42,7 +42,7 @@ A real proof goes into a new contract on testnet. Five changed copies are refuse
 
 ## What is not finished
 
-- **Speed.** A laptop without a graphics card needed 42 minutes for twelve ledgers, which are one minute of testnet. One Tesla T4, a graphics card from 2018, needed 35 seconds. A quarter of an hour of mainnet took it 32 minutes, so [two or three such cards](../reports/milestone-10.md#with-graphics-cards) would keep up with the ledgers, by our estimate.
+- **Speed.** Twelve ledgers are one minute of testnet. Our laptop needed 42 minutes to prove them on its processor, and [4 minutes with its small graphics card](../reports/milestone-10.md#on-the-laptops-own-graphics-card). One Tesla T4, a server card from 2018, needed 35 seconds. A quarter of an hour of mainnet took it 32 minutes, so [two or three such cards](../reports/milestone-10.md#with-graphics-cards) would keep up with the ledgers, by our estimate.
 - **No service.** Somebody has to start each proof.
 - **No audit.** And the curve that Soroban uses for such proofs, BN254, should be treated as insecure, says the Ethereum Foundation since 6 December 2026. Do not protect real money with this.
 - **Only Stellar's own exchange.** Trades on exchanges that run as contracts are not seen.

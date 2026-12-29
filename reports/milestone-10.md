@@ -8,7 +8,7 @@ Everything planned was measured or tried. The graphics cards came last, on a ren
 
 ## 2. The machine
 
-The Windows laptop of Milestone 6: AMD Ryzen 7 5800H, 16 threads, WSL2 with 7,642 MiB of memory, no GPU used. Every number below was measured on it, except those [with graphics cards](#with-graphics-cards). Other programs ran at the same time, a large download among them, so an idle laptop would be a little faster. The cycles do not depend on the machine.
+The Windows laptop of Milestone 6: AMD Ryzen 7 5800H, 16 threads, WSL2 with 7,642 MiB of memory, and no graphics card used unless it says so. Every number below was measured on it, except those of the [server with graphics cards](#with-graphics-cards). Other programs ran at the same time, a large download among them, so an idle laptop would be a little faster. The cycles do not depend on the machine.
 
 ## 3. Longer ranges of ledgers
 
@@ -35,7 +35,7 @@ Four testnet ledgers. All 20 runs gave the same journal (`083ba95d04af9a08…`),
 
 ## 5. Making a proof
 
-Both real proofs, made on this laptop without a graphics card, with `LEDGERVM_SEGMENT_PO2=19`:
+Both real proofs, made on this laptop's processor, with `LEDGERVM_SEGMENT_PO2=19`:
 
 | | Milestone 6 | Milestone 8 |
 |---|---|---|
@@ -53,11 +53,30 @@ Both real proofs, made on this laptop without a graphics card, with `LEDGERVM_SE
 - The Groth16 step costs the same for every range.
 - During part of the second STARK proof, tests ran on the same laptop.
 
+### On the laptop's own graphics card
+
+29 December 2026. The laptop has an NVIDIA GeForce GTX 1650, a small card with 4 GB. The same program, the same twelve ledgers and the same pair as in Milestone 8's proof, with `LEDGERVM_SEGMENT_PO2=18`:
+
+| 12 testnet ledgers | On the processor | With the card |
+|---|---|---|
+| STARK proof | 2,414 s | **124 s**, on the card |
+| Groth16 proof | 132 s | 134 s, on the processor |
+| Together | 42 min | **4 min 18 s** |
+| Most memory of the card | | 2,663 MiB |
+| Most memory of the computer, STARK | 5,525 MiB | 1,187 MiB |
+| Most memory of the computer, Groth16 | 7,611 MiB | 7,615 MiB |
+
+- **Both files are [in this repository](../proofs/milestone-10/laptop-testnet-6497651-6497662).** `ledgervm` says `VALID` to both, and all 292 bytes they publish are the ones of Milestone 8. Our verifier on testnet accepts the new proof in a trial run, and refuses it with one digit changed.
+- **Mainnet:** the STARK proof of ledgers 66220070 to 66220073 took 7 min 53 s, with 2,663 MiB on the card. By that number, a quarter of an hour of mainnet would take this card about 2 hours.
+- **No code changed.** The pieces are smaller, so that they fit into 4 GB. Pieces of the default size needed 10,175 MiB on the server.
+- **The first build of the GPU code took 75 minutes** on this laptop. Later builds take seconds.
+- The Groth16 step ran on the processor, because RISC Zero's part for graphics cards was not installed. Whether that part fits into 4 GB was not tried. [How to do the same](../docs/proving.md#a-small-card)
+
 ### With graphics cards
 
 29 December 2026, on the [server of Milestone 6](milestone-6.md#on-the-azure-server), with the same program and the default `LEDGERVM_SEGMENT_PO2=20`. Each line is one real proof on **one** Tesla T4, a card from 2018 with 16 GB:
 
-| Ledgers | Trades | Pieces | Cycles with padding | STARK | Groth16 | Both | The laptop, for the same |
+| Ledgers | Trades | Pieces | Cycles with padding | STARK | Groth16 | Both | The laptop's processor, for the same |
 |---|---|---|---|---|---|---|---|
 | 4 of testnet | 1 | 3 | 3,145,728 | 15 s | 8 s | **23 s** | 24 min |
 | 12 of testnet | 10 | 6 | 5,767,168 | 27 s | 8 s | **35 s** | 42 min |
@@ -70,7 +89,7 @@ Both real proofs, made on this laptop without a graphics card, with `LEDGERVM_SE
 
 - **Memory:** at most 10,175 MiB on the card and 11,138 MiB in the computer, with up to four proofs at once. The card's share is about the same for every range.
 - **These are our first proofs of mainnet prices.** The 63 ledgers are the ones in section 3: 5 minutes and 10 seconds, TWAP 0.11456909623505 and VWAP 0.11454005782022 USDC for one XLM.
-- **About 60 to 70 times faster than the laptop** for the same ledgers.
+- **About 60 to 70 times faster than the laptop's processor** for the same ledgers, and 7 times faster than the laptop with its card.
 - **One card is still slower than mainnet.** It needed 12 minutes for the 5 minutes above, and 32 for the 200 ledgers, which are 16 and a half minutes.
 - **More cards share the work.** Three cards proved three neighbouring ranges of 15 ledgers at the same time. All 45 were done after 4 min 31 s, with the reading and checking, and mainnet needed about 3 min 45 s to make them. The cards did not slow each other down: every run did 200,000 to 215,000 cycles a second, however many there were at once. Each range gives a price of its own.
 - **A price can be fresh enough.** The 200 mainnet ledgers were nearly the newest there were. When their proof was ready, the average had begun 52 min 41 s ago and ended 37 min 16 s ago. For the newest 120 ledgers of testnet, download and proof together took 118 seconds.
@@ -161,13 +180,13 @@ None of them left a proof or an unfinished file behind. A real input for 63 main
 
 ## 9. What was made faster
 
-**Nothing, so there is no before and after.** The numbers show one bottleneck, the proof itself, and it cannot be made faster from outside the guest:
+**Nothing in the code, so there is no before and after.** The numbers show one bottleneck, the proof itself, and it cannot be made faster from outside the guest:
 
 - The guest's code is fixed by its image ID, and a real proof of it exists. Any change would make that proof belong to an old program. Milestone 5 had already compared two ways to compile it, and kept the faster one.
 - It already uses RISC Zero's circuits for SHA-256 and for the arithmetic of signatures.
 - The other parts take seconds, or less: download, dry run, checking, and the contract.
 
-What helps is a graphics card, without any change to the code: [section 5](#with-graphics-cards). For a next version: spreading the pieces of one range over several cards.
+What helps is a graphics card, without any change to the code: [section 5](#on-the-laptops-own-graphics-card). For a next version: spreading the pieces of one range over several cards.
 
 ## 10. Commits
 
@@ -191,9 +210,9 @@ No code changed, so there is nothing new to test. The full check of `6f2c8de`, t
 
 ## 12. Limitations
 
-- **It is slow without a graphics card.** In an hour this laptop could prove about a minute and a half of testnet. Four mainnet ledgers, 20 seconds, would take it about three hours. Both are estimates from the two proofs above and the cycles in section 3.
+- **It is slow without a graphics card.** In an hour this laptop's processor could prove about a minute and a half of testnet. Four mainnet ledgers, 20 seconds, would take it about three hours. Both are estimates from the two proofs above and the cycles in section 3. The laptop's small card needed 8 minutes for those four.
 - **One card does not keep up with mainnet.** By the numbers in section 5 it takes two or three. We have not run it all day.
-- One laptop, and one server with one kind of card. No Mac was measured.
+- One laptop with one small card, and one server with one kind of card. No Mac was measured.
 - The mainnet ledgers are five minutes of one evening, 27 December. Busier ledgers cost more.
 - A full disk at the end of a STARK proof would lose that proof. Only the writing of a file was tried on a full disk, not a whole proof.
 

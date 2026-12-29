@@ -47,6 +47,7 @@ If nobody traded the pair in those ledgers, step 2 stops before proving with `No
 | Step 2 when `proof.json` is there | Nothing: it is finished | `a proof is never overwritten` |
 | The archive sent wrong or changed ledgers | Fetch them again | the guest's reason, for example `BadSignature`, before any proving |
 | Too little memory | Set `LEDGERVM_SEGMENT_PO2` to 19, or 18 | the prover is killed |
+| Step 2 is too slow | Use an NVIDIA graphics card. [One with 4 GB](proving.md#a-small-card) made it about ten times faster | |
 | Step 4 stopped | Run it again. It creates new contracts each time | what the Stellar CLI reported |
 | The contract refuses the price | Look up the number in [price-consumer.md](price-consumer.md#error-codes) | `Error(Contract, #15)` is `TooOld` |
 

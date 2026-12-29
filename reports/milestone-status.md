@@ -110,7 +110,8 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Measured:** up to 63 mainnet ledgers in the guest, two real proofs on the laptop, the check of a proof, what the contract uses and costs on testnet, and bad files of up to 1 GB.
 - **With graphics cards:** the first proofs of mainnet prices, up to 200 ledgers in 32 minutes on one Tesla T4, with 10,175 MiB of its memory. Three cards at once proved three ranges without slowing each other.
-- **Findings:** the proof is what takes the time. A graphics card makes it about 60 to 70 times faster, without a change to the code.
+- **On the laptop's small graphics card:** Milestone 8's twelve ledgers in 4 min 18 s instead of 42 minutes, with the same result.
+- **Findings:** the proof is what takes the time. A server's graphics card makes it about 60 to 70 times faster than the laptop's processor, without a change to the code.
 - **Earlier milestones:** no code changed.
 - **Next:** Milestone 11 followed.
 

@@ -57,8 +57,9 @@ Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run o
 | Real proofs | 6 files, all `VALID`. Their SHA-256 are in [Milestone 11](milestone-11.md#5-every-proof-and-program). Two more, of a mainnet price, are in [proofs/milestone-10](../proofs/milestone-10/README.md) |
 | Program that proves prices | image ID `e70c5bca23e571e18a138f2b9c3b50d21af462ec499782ccf82d8e41263d0ddc` |
 | Price contract on testnet | `CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE` |
-| Time for a proof on a laptop | 24 minutes for 4 testnet ledgers, 42 minutes for 12 |
-| The same on one Tesla T4 | 23 and 35 seconds |
+| Time for a proof on a laptop's processor | 24 minutes for 4 testnet ledgers, 42 minutes for 12 |
+| The same 12 with that laptop's small graphics card | [4 min 18 s](milestone-10.md#on-the-laptops-own-graphics-card) |
+| 4 and 12 testnet ledgers on one Tesla T4 | 23 and 35 seconds |
 | 200 mainnet ledgers, 16 and a half minutes, on one Tesla T4 | 32 minutes |
 | Time to check one | 0.02 s |
 | What the contract uses to check one | 36 million instructions, 9% of what Stellar allows |
