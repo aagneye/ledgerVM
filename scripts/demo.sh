@@ -6,10 +6,10 @@
 #   ./scripts/demo.sh          on testnet
 #   ./scripts/demo.sh local    on a network of your own: stellar container start local
 #
-# The proof is of XLM's price in a test token, from four testnet ledgers. docs/end-to-end.md
-# shows how to make one from the newest ledgers.
+# The proof is of XLM's price in Circle's test USDC, from twelve testnet ledgers with ten trades.
+# docs/end-to-end.md shows how to make one from the newest ledgers.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec ./scripts/price-on-stellar.sh "${1:-testnet}" testnet native \
-  USDC:GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU \
-  proofs/milestone-6/testnet-6473657-6473660/proof.json
+  USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 \
+  proofs/milestone-8/testnet-6497651-6497662/proof.json
