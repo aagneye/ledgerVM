@@ -70,6 +70,7 @@ Both real proofs, made on this laptop's processor, with `LEDGERVM_SEGMENT_PO2=19
 - **Mainnet:** the STARK proof of ledgers 66220070 to 66220073 took 7 min 53 s, with 2,663 MiB on the card. By that number, a quarter of an hour of mainnet would take this card about 2 hours.
 - **No code changed.** The pieces are smaller, so that they fit into 4 GB. Pieces of the default size needed 10,175 MiB on the server.
 - **The first build of the GPU code took 75 minutes** on this laptop. Later builds take seconds.
+- These are the times of the two proofs, as in the other tables. Both commands together, with compiling our own code and checking the results, took 5 min 35 s.
 - The Groth16 step ran on the processor, because RISC Zero's part for graphics cards was not installed. Whether that part fits into 4 GB was not tried. [How to do the same](../docs/proving.md#a-small-card)
 
 ### With graphics cards
