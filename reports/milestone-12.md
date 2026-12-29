@@ -51,10 +51,10 @@ Every link in every document was opened by a script: 51 addresses on the web ans
 
 ## 5. Tests
 
-No code changed after the freeze of [Milestone 11](milestone-11.md):
+No code changed after the second freeze of [Milestone 11](milestone-11.md#2-the-freeze):
 
 ```
-$ git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'
+$ git diff --name-only aa52e3d..HEAD | grep -vE '\.(md|svg|png)$'
 (nothing)
 ```
 

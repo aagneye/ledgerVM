@@ -6,9 +6,28 @@
 
 ## 2. The freeze
 
-**Commit `ff12313`.** After it, only documents and pictures may change. Section 9 has the command that checks this.
+**Commit `aa52e3d`.** After it, only documents and pictures may change. Section 9 has the command that checks this.
+
+It is the second freeze. The first was `ff12313`, earlier the same day, and sections 3 to 8 are about that one. Then we read all of the code again as a stranger would, and changed what made it hard to trust or to build on:
+
+- an [example contract](../contracts/example_lending) that lends against a proved price, and an [example of another calculation](../crates/stellar-archive/examples/count_transactions.rs) on checked ledgers
+- `ledgervm` names the damaged line of a file, and `check-prices.mjs` works in folders with spaces
+- a plain `cargo test` runs without Docker, and GitHub runs every check on each push
+- two proofs from graphics cards, and a test that checks every proof in this repository
+
+**No guest, no library inside a guest and no contract on testnet changed.** The image IDs, the older proofs and the bytes of the contracts are the same.
+
+| Check of `aa52e3d` | Result |
+|---|---|
+| `scripts/check.sh` in Linux, on the laptop | **239 passed, 0 failed, 0 skipped**, in 65 minutes, with other work on the laptop at the same time, and "All checks passed." |
+| The same on GitHub's Ubuntu 24.04, from nothing | [passed](https://github.com/aagneye/ledgerVM/actions/runs/52521450956), in 11 minutes |
+| Without Docker, on GitHub's macOS 15 with Apple silicon | [passed](https://github.com/aagneye/ledgerVM/actions/runs/52521451049), in 5 minutes. These are all tests but those of the prover and the guests |
+| Windows, the same tests | 213 passed, 0 failed, 0 skipped |
+| Nine rules of the new code, broken on purpose one at a time | eight were noticed. The ninth, an oracle in another currency, got a test |
 
 ## 3. Linux, from nothing
+
+Sections 3 to 8 are about the first freeze, `ff12313`.
 
 A new clone of that commit, an empty build folder, and `./scripts/check.sh`, on Ubuntu 24.04 in WSL2:
 
@@ -99,7 +118,7 @@ The two ways to build give different bytes, because `cargo build` leaves the pat
 | 6 | Contracts: build and tests | sections 3 to 5 | PASS |
 | 7 | The whole way | from a real proof to a price in a contract, in section 4. From the ledgers to the proof, in [Milestone 8](milestone-8.md) | PASS |
 | 8 | Attacks | part of the tests, and the changed proofs in section 4 | PASS |
-| 9 | Other systems, where there are any | Linux and Windows. **No Mac** | PASS |
+| 9 | Other systems, where there are any | Linux and Windows. A Mac for the second freeze, but not the guests and the prover | PASS |
 | 10 | Repeating it from the documents | section 6 | PASS |
 | 11 | Artifacts unchanged | section 5 | PASS |
 | 12 | Libraries and security | section 8 | PASS |
@@ -113,12 +132,12 @@ All 620 package versions in the seven lockfiles were looked up again at osv.dev 
 ```bash
 git clone https://github.com/aagneye/ledgerVM.git && cd ledgerVM
 ./scripts/setup-linux.sh && ./scripts/check.sh
-git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'   # prints nothing
+git diff --name-only aa52e3d..HEAD | grep -vE '\.(md|svg|png)$'   # prints nothing
 ```
 
 ## 10. Limitations
 
-- **One laptop.** Linux and Windows ran on the same machine. No Mac has built or checked this version. Later the same day a second computer did, the [Azure server](milestone-6.md#on-the-azure-server) with Ubuntu 22.04: a new clone of `3e36c54`, which has the frozen code, empty build folders, `./scripts/check.sh`, **230 passed, 0 failed, 0 skipped**, "All checks passed.", in 6 minutes. The three guests had the recorded image IDs.
+- **One laptop.** Linux and Windows ran on the same machine. No Mac has built the guests. Later the same day a second computer checked everything, the [Azure server](milestone-6.md#on-the-azure-server) with Ubuntu 22.04: a new clone of `3e36c54`, which has the frozen code, empty build folders, `./scripts/check.sh`, **230 passed, 0 failed, 0 skipped**, "All checks passed.", in 6 minutes. The three guests had the recorded image IDs.
 - The clone for Linux came from the same laptop, at the commit that is on GitHub. The Windows one came from GitHub itself.
 - No proof was made again for the freeze. The committed ones were checked.
 - Nobody outside the project has audited it.

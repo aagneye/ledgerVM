@@ -36,7 +36,7 @@ Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run o
 |---|---|---|
 | Every milestone has passed | the table above | **no**, Milestone 0 is PARTIAL |
 | All required functions work | [Milestone 11](milestone-11.md) | yes |
-| All required tests pass | 230 in Linux and 194 in Windows, 0 failed, 0 skipped | yes |
+| All required tests pass | 239 in Linux and 213 in Windows, 0 failed, 0 skipped | yes |
 | Earlier milestones still work | their tests are in the same run, and nothing old was changed | yes |
 | Proofs checked by something else than the prover | `ledgervm`, which cannot make proofs, on two systems, and the contracts | yes |
 | The contract works | on testnet and on a network of our own | yes |
@@ -51,10 +51,10 @@ Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run o
 
 | | |
 |---|---|
-| Last commit with code | `ff12313` |
-| Tests | 230 passed, 0 failed, 0 skipped |
+| Last commit with code | `aa52e3d` |
+| Tests | 239 passed, 0 failed, 0 skipped |
 | Rules broken on purpose, one at a time | 142, each noticed by a test |
-| Real proofs | 6 files, all `VALID`. Their SHA-256 are in [Milestone 11](milestone-11.md#5-every-proof-and-program). Two more, of a mainnet price, are in [proofs/milestone-10](../proofs/milestone-10/README.md) |
+| Real proofs | 6 files, all `VALID`. Their SHA-256 are in [Milestone 11](milestone-11.md#5-every-proof-and-program). Four more, from graphics cards, are in [proofs/milestone-10](../proofs/milestone-10/README.md) |
 | Program that proves prices | image ID `e70c5bca23e571e18a138f2b9c3b50d21af462ec499782ccf82d8e41263d0ddc` |
 | Price contract on testnet | `CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE` |
 | Time for a proof on a laptop's processor | 24 minutes for 4 testnet ledgers, 42 minutes for 12 |

@@ -16,4 +16,6 @@ cargo run --release --locked -p ledgervm -- verify proofs/milestone-10/pubnet-66
 
 The first line of the answer is `VALID`. Change one digit of `seal` or `journal` in the file, and it is refused.
 
-`stark.json` next to it is the proof from before the last step. Both files list all four cards of the server, and this proof used one of them. The other runs are in [Milestone 10](../../reports/milestone-10.md#with-graphics-cards).
+The folder `laptop-testnet-6497651-6497662` holds another proof, of the twelve testnet ledgers of Milestone 8, made with [a laptop's small graphics card](../../reports/milestone-10.md#on-the-laptops-own-graphics-card).
+
+`stark.json` next to each is the proof from before the last step. The files of the mainnet proof list all four cards of the server, and it used one of them. The other runs are in [Milestone 10](../../reports/milestone-10.md#with-graphics-cards).

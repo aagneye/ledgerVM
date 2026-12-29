@@ -19,7 +19,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 8 | One full run, from ledgers to a contract | PASS | `811c224` to `4a95836`, together with Milestones 7 and 9 | [report](milestone-8.md) |
 | 9 | Security review, fuzzing and attack tests | PASS | `0b14b07`, `f9d9d3a`, `5bf0821`, `84e4f5e` | [report](milestone-9.md) |
 | 10 | Speed, limits and recovery | PASS | none on code | [report](milestone-10.md) |
-| 11 | Everything tested from scratch, then no more changes | PASS | frozen at `ff12313` | [report](milestone-11.md) |
+| 11 | Everything tested from scratch, then no more changes | PASS | frozen at `aa52e3d` | [report](milestone-11.md) |
 | 12 | Licence, documents and submission | PASS | `baea631` to the end, documents only | [report](milestone-12.md) |
 
 ## Milestone 0
@@ -117,10 +117,10 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 ## Milestone 11
 
-- **Frozen:** `ff12313` is the last commit with code. After it only documents and pictures change.
-- **Mandatory tests:** 230 passed, 0 failed, 0 skipped in Linux, and 194 in Windows, both from a new clone with empty build folders.
+- **Frozen:** `aa52e3d` is the last commit with code. After it only documents and pictures change. The first freeze was `ff12313`, and [what came between](milestone-11.md#2-the-freeze) changed no guest and no contract on testnet.
+- **Mandatory tests:** 239 passed, 0 failed, 0 skipped in Linux, and 213 in Windows. At the first freeze it was 230 and 194, both from a new clone with empty build folders.
 - **Second computer:** the full check also passed on the Azure server, with empty build folders: 230 passed, 0 failed, 0 skipped.
-- **Not checked:** a Mac.
+- **On a Mac:** all tests but those of the prover and the guests, on GitHub.
 - **Security findings:** nothing new.
 - **Earlier milestones:** still passing. Image IDs, proofs and the contracts on testnet are unchanged.
 - **Next:** Milestone 12 followed.
