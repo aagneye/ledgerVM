@@ -48,7 +48,7 @@ It prints `VALID` and the price. Change any digit of the seal or the journal, an
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[Stellar's archive] -->|ledgers, not trusted| B[Guest in the zkVM]
   B -->|checks signatures, chain and results,<br/>then works out the averages| C[Proof]
   C --> D[Price contract]

@@ -7,7 +7,7 @@ For somebody who wants to change it, or build on it. [trust-model.md](trust-mode
 A Soroban contract cannot read old ledgers, and it cannot check thousands of trades: that costs too much. So the work is done outside, by anybody. A zkVM proves that a known program did it, and the contract checks only the proof. The program checks its own input against the validators' signatures. That way nobody in between has to be trusted.
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[History archive] -->|ledgers| B[Host]
   B -->|the same bytes| C[Price guest in the zkVM]
   C -->|journal, 292 bytes| D[Prover]
