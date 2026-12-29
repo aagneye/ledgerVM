@@ -1,6 +1,8 @@
 # Where every milestone stands
 
-One line of verdict for each, with the evidence behind it. A milestone is PASS only when its report shows the commands that were run and what they answered. PARTIAL means that something is left, and the report says what. An empty row has not been started.
+One line of verdict for each, with the evidence behind it. A milestone is PASS only when its report shows the commands that were run and what they answered. PARTIAL means that something is left, and the report says what.
+
+[final-project-acceptance.md](final-project-acceptance.md) sums it all up.
 
 The test numbers are the ones of that time: later milestones run all earlier tests again.
 
@@ -18,7 +20,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 9 | Security review, fuzzing and attack tests | PASS | `0b14b07`, `f9d9d3a`, `5bf0821`, `84e4f5e` | [report](milestone-9.md) |
 | 10 | Speed, limits and recovery | PARTIAL | none on code | [report](milestone-10.md) |
 | 11 | Everything tested from scratch, then no more changes | PASS | frozen at `ff12313` | [report](milestone-11.md) |
-| 12 | Licence, documents and submission | | | |
+| 12 | Licence, documents and submission | PASS | `baea631` to the end, documents only | [report](milestone-12.md) |
 
 ## Milestone 0
 
@@ -120,3 +122,10 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 - **Security findings:** nothing new.
 - **Earlier milestones:** still passing. Image IDs, proofs and the contracts on testnet are unchanged.
 - **Next:** Milestone 12 followed.
+
+## Milestone 12
+
+- **Built:** the licence, credits for the work of others, README, architecture, submission text and a picture of the demo.
+- **Checked:** every claim against the code, and every link.
+- **Left for the owner:** making the repository public, and sending the submission.
+- **Earlier milestones:** no code changed since the freeze.
