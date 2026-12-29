@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 808" role="img" aria-label="Output of scripts/demo.sh on a Stellar network of our own: five changed proofs refused, the real one accepted, and the price">
+<rect width="1200" height="808" rx="14" fill="#11151c"/><rect width="1200" height="48" rx="14" fill="#1c222c"/><rect y="24" width="1200" height="24" fill="#1c222c"/>
+<text x="36" y="31" font-family="ui-sans-serif, system-ui, Segoe UI, sans-serif" font-size="17" fill="#aeb8c6">LedgerVM on a Stellar network of our own, 29 December 2026</text>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace" font-size="17">
+<text x="36" y="92" xml:space="preserve"><tspan fill="#f2f4f8" font-weight="700">$ ./scripts/demo.sh local</tspan></text>
+<text x="36" y="119" xml:space="preserve"><tspan fill="#c9d1dc"></tspan></text>
+<text x="36" y="146" xml:space="preserve"><tspan fill="#8ab4ff" font-weight="700">== The proof, checked on this machine</tspan></text>
+<text x="36" y="173" xml:space="preserve"><tspan fill="#6fdc8c" font-weight="700">VALID</tspan><tspan fill="#c9d1dc"></tspan></text>
+<text x="36" y="200" xml:space="preserve"><tspan fill="#c9d1dc">proof         a real Groth16 proof, seal 0x2f34b762</tspan></text>
+<text x="36" y="227" xml:space="preserve"><tspan fill="#c9d1dc">network       Stellar testnet, signed by the validators in quorum-sets/</tspan></text>
+<text x="36" y="254" xml:space="preserve"><tspan fill="#c9d1dc">ledgers       6497651 to 6497662, the last with hash e5920a8ab928ef87784f1acb228c54ff082e9dda319433f4153b92…</tspan></text>
+<text x="36" y="281" xml:space="preserve"><tspan fill="#c9d1dc">TWAP          1.56592268940953</tspan></text>
+<text x="36" y="308" xml:space="preserve"><tspan fill="#c9d1dc">VWAP          1.56583414597681</tspan></text>
+<text x="36" y="335" xml:space="preserve"><tspan fill="#c9d1dc"></tspan></text>
+<text x="36" y="362" xml:space="preserve"><tspan fill="#8ab4ff" font-weight="700">== A contract for native in USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5, from ledgers of …</tspan></text>
+<text x="36" y="389" xml:space="preserve"><tspan fill="#c9d1dc">Prices:   local://contract/CCCBYKPCIWIHVLNGC34ADCFR2WDVQFGHMCLKE2CFQGTP4WSTP5ZINGTK</tspan></text>
+<text x="36" y="416" xml:space="preserve"><tspan fill="#c9d1dc"></tspan></text>
+<text x="36" y="443" xml:space="preserve"><tspan fill="#8ab4ff" font-weight="700">== What it answers</tspan></text>
+<text x="36" y="470" xml:space="preserve"><tspan fill="#ff9d8a" font-weight="700">WrongSelector</tspan><tspan fill="#c9d1dc">    the proof labelled for RISC Zero 3.1.0</tspan></text>
+<text x="36" y="497" xml:space="preserve"><tspan fill="#ff9d8a" font-weight="700">InvalidProof</tspan><tspan fill="#c9d1dc">     the proof with one bit changed</tspan></text>
+<text x="36" y="524" xml:space="preserve"><tspan fill="#ff9d8a" font-weight="700">InvalidProof</tspan><tspan fill="#c9d1dc">     the proof with another price, 0.00000000000001 off</tspan></text>
+<text x="36" y="551" xml:space="preserve"><tspan fill="#ff9d8a" font-weight="700">WrongNetwork</tspan><tspan fill="#c9d1dc">     the proof with another network</tspan></text>
+<text x="36" y="578" xml:space="preserve"><tspan fill="#ff9d8a" font-weight="700">WrongLength</tspan><tspan fill="#c9d1dc">      the proof with half a journal</tspan></text>
+<text x="36" y="605" xml:space="preserve"><tspan fill="#6fdc8c" font-weight="700">accepted</tspan><tspan fill="#c9d1dc">         the real proof, in a transaction</tspan></text>
+<text x="36" y="632" xml:space="preserve"><tspan fill="#ff9d8a" font-weight="700">AlreadyAccepted</tspan><tspan fill="#c9d1dc">  the real proof a second time</tspan></text>
+<text x="36" y="659" xml:space="preserve"><tspan fill="#8ab4ff" font-weight="700">== The same proof, for a contract that wants a busier market</tspan></text>
+<text x="36" y="686" xml:space="preserve"><tspan fill="#ff9d8a" font-weight="700">VolumeTooSmall</tspan><tspan fill="#c9d1dc">   a valid proof, but this one asks for ten times the trading</tspan></text>
+<text x="36" y="713" xml:space="preserve"><tspan fill="#c9d1dc"></tspan></text>
+<text x="36" y="740" xml:space="preserve"><tspan fill="#8ab4ff" font-weight="700">== The price, read from the contract</tspan></text>
+<text x="36" y="767" xml:space="preserve"><tspan fill="#6fdc8c" font-weight="700">1 XLM = 1.56592268940953 USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 by time, 1.565834145…</tspan></text>
+</g></svg>
