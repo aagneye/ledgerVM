@@ -88,7 +88,7 @@ They are given once, as one `Config`. These are our suggestions for the price of
 
 The 800 quarter hours are those from 20 December 2026, 09:00 UTC, to 28 December, 17:00 UTC, from Horizon's trade statistics. That is eight days of one market. Look at your own pair before you choose.
 
-**One hour is too short for the laptop we proved on.** It needed 24 minutes for four testnet ledgers, and a quarter of an hour of mainnet is about 180 much fuller ones. A faster prover has not been measured. If a proof takes too long, raise `max_age_ms`, and do not shorten the average to save time.
+**One hour is too short without a graphics card.** The laptop needed 24 minutes for four testnet ledgers, and a quarter of an hour of mainnet is about 180 much fuller ones. One Tesla T4 was just fast enough. It proved 200 mainnet ledgers in 32 minutes, and a contract with an hour and 15 minutes as its limits took that price 53 minutes after the average had begun: [the run](../reports/milestone-10.md#with-graphics-cards). `min_base_volume` had to be lower than here, because that quarter of an hour was a quiet one. For a price that is always there, let several cards take turns, or use a faster one. If a proof takes too long, raise `max_age_ms`, and do not shorten the average to save time.
 
 What a limit costs: if it is too strict, prices are refused and the last one gets too old. Then `fresh_price()` and `lastprice()` stop answering. For a lending contract that is better than a wrong price, but it has to be ready for it.
 

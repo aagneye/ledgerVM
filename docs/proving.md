@@ -59,7 +59,9 @@ On a CPU the first step can run out of memory. `LEDGERVM_SEGMENT_PO2=19` halves 
 
 ### On a GPU
 
-The first GPU build compiles RISC Zero's GPU code for the card in that machine, which is slow. Later builds reuse it.
+The first GPU build compiles RISC Zero's GPU code for the card in that machine. That took 10 minutes on a server with 64 threads. Later builds reuse it.
+
+One Tesla T4 needed 35 seconds for twelve testnet ledgers and 32 minutes for 200 of mainnet, with 10,175 MiB of its memory: [all measurements](../reports/milestone-10.md#with-graphics-cards). With more than one card, `CUDA_VISIBLE_DEVICES=1` picks the second. Give each card a range and a folder of its own.
 
 The prover runs on your machine. The code for RISC Zero's hosted prover is not compiled in, and neither is dev mode: with `RISC0_DEV_MODE=1` the program stops.
 
