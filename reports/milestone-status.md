@@ -92,7 +92,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Built:** scripts from Stellar's archive to a price in a contract, and a second real proof: twelve ledgers with ten trades.
 - **Mandatory tests:** the whole way ran once with ledgers nobody chose. It was killed twice on the way and went on correctly. Every false input was refused, or changed nothing.
-- **Not done:** this proof in a contract on public testnet. The contract there holds the proof of Milestone 6.
+- **On testnet:** `demo.sh` put this proof into a contract there on 29 December 2026.
 - **Security findings:** a review found faults in the scripts, all repaired. None let a wrong proof or price through.
 - **Earlier milestones:** their image IDs and proofs are unchanged.
 - **Next:** Milestone 9 followed.
@@ -118,7 +118,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Frozen:** `ff12313` is the last commit with code. After it only documents and pictures change.
 - **Mandatory tests:** 230 passed, 0 failed, 0 skipped in Linux, and 194 in Windows, both from a new clone with empty build folders.
-- **Not checked:** a Mac or a second computer. The newest version of the demo on public testnet.
+- **Not checked:** a Mac or a second computer.
 - **Security findings:** nothing new.
 - **Earlier milestones:** still passing. Image IDs, proofs and the contracts on testnet are unchanged.
 - **Next:** Milestone 12 followed.

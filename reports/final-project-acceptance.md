@@ -56,7 +56,7 @@
 | Rules broken on purpose, one at a time | 142, each noticed by a test |
 | Real proofs | 6 files, all `VALID`. Their SHA-256 are in [Milestone 11](milestone-11.md#5-every-proof-and-program) |
 | Program that proves prices | image ID `e70c5bca23e571e18a138f2b9c3b50d21af462ec499782ccf82d8e41263d0ddc` |
-| Price contract on testnet | `CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO` |
+| Price contract on testnet | `CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE` |
 | Time for a proof on a laptop | 24 minutes for 4 testnet ledgers, 42 minutes for 12 |
 | Time to check one | 0.02 s |
 | What the contract uses to check one | 36 million instructions, 9% of what Stellar allows |
@@ -65,7 +65,7 @@
 
 These are facts to judge by, not points we give ourselves.
 
-- **Working product (30).** One command shows it: `./scripts/demo.sh`. Weak spots: it is slow, somebody has to start each proof, and the newest version of the demo has run only on a Stellar network of our own.
+- **Working product (30).** One command shows it: `./scripts/demo.sh`. It ran on Stellar's testnet as judges will run it. Weak spots: it is slow, and somebody has to start each proof.
 - **Innovation (25).** The price is proved from the validators' signatures up to the average. We know of no other on Stellar, and we have not searched everywhere. The zkVM, the verifier and SEP-40 are the work of others.
 - **Market fit (25).** Lending protocols need prices that cannot be bent in a quiet market, and $10 million was lost that way in February 2026. Nobody uses LedgerVM yet, and at today's speed on a laptop nobody could for a busy mainnet pair.
 - **Code quality (20).** One command builds and tests everything from nothing. Every image ID and contract can be built again, byte for byte.

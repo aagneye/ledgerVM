@@ -64,7 +64,8 @@ A new clone of the same commit from GitHub, with empty build folders, at the sam
 | `CCMTRIA7…`, the first contract, Milestone 3 | `4f962fcb71cb6b499ca646e1111212e69a75ce0771835d9a8465750f9ab0906d` | `cargo build` |
 | `CAVDVLHD…`, its verifier | `63170fafee02e6cded84ae8421e0c2368de8daadb93408171c3c80b0816c6e46` | `cargo build` |
 | `CALNNMIL…`, the price contract | `d19796ba1b1bcfd8b556c66e2929d574053779c51df7f982590531d1e94c9b62` | `stellar contract build` |
-| `CCGMB7LC…`, its verifier | `cc4354b414abb1fcbb67d0493d428ea736293095f4df3675173915855532c1b6` | `stellar contract build` |
+| `CA2OE3AH…`, the same contract with Milestone 8's proof | `d19796ba1b1bcfd8b556c66e2929d574053779c51df7f982590531d1e94c9b62` | `stellar contract build` |
+| `CCGMB7LC…` and `CACIYXDY…`, their verifiers | `cc4354b414abb1fcbb67d0493d428ea736293095f4df3675173915855532c1b6` | `stellar contract build` |
 
 The two ways to build give different bytes, because `cargo build` leaves the path of the folder inside.
 
@@ -81,10 +82,10 @@ The two ways to build give different bytes, because `cargo build` leaves the pat
 | README | `demo.sh local`, `ledgervm verify`, `check-prices.mjs` | Windows, section 4 |
 | README, guest-build.md | `check.sh` | Linux, section 3 |
 | README, guest-build.md | `setup-linux.sh` | an empty `ubuntu:24.04`, in [Milestone 9](milestone-9.md#9-tests). Unchanged since |
-| README | `demo.sh` on Stellar's testnet | at commit `11e5d75`. Since then it got another proof and one more step, and **that version ran only on a network of our own** |
+| README | `demo.sh` on Stellar's testnet | after the freeze, with the same code, in 64 s: every answer as expected. [`950797e5…`](https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d) is the accepted proof |
 | end-to-end.md | `fetch-ledgers.sh`, `prove-prices.sh` | Linux, at `6f2c8de`, in [Milestone 8](milestone-8.md#2-the-run). Unchanged since |
 | test-data | `fetch-test-data.sh` | Windows, [Milestone 8](milestone-8.md#8-tests) |
-| price-consumer.md | reading the price on testnet | Windows, today: the price of Milestone 6's proof |
+| price-consumer.md | reading the price on testnet | Windows: the price of Milestone 8's proof |
 
 ## 7. The twelve requirements
 

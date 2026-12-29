@@ -82,7 +82,10 @@ From the transaction on Stellar's testnet that recorded the price of Milestone 6
 | of which rent, to keep the contract and its price for the next 30 days | 8.8257 |
 | of which all the rest, the check of the proof included | 0.0017 |
 | Creating the two contracts, in four transactions | 3.8592 |
+| The first price in a second contract with the same code, 79 minutes later, in total | 0.0975 |
+| of which rent | 0.0958 |
 
+- **Nearly all of that rent is for the contract's code.** Contracts with the same code share it. When the second one took [its price](https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d), the code was already paid for, except for the 946 ledgers since the first.
 - **Rent is what costs, not the proof.** Each accepted price extends the 30 days again. By Stellar's rules that pays only for the time since the last one, so the rent is about the same per month however many prices come in. We have not measured a second price in the same contract.
 - **A network of your own shows far too little.** There the same transaction cost 0.0461 XLM, because rent grows with everything a network stores, and that one was nearly empty.
 - **Mainnet was not measured.** Its settings for rent are the same as testnet's, with one difference: a new contract there has to be paid for 120 days at once.
@@ -146,7 +149,7 @@ No code changed, so there is nothing new to test. The full check of `6f2c8de`, t
 
 - **Working product.** It was run on up to 63 mainnet ledgers and on bad files of up to 1 GB, and it says what is wrong.
 - **Innovation.** The cost of proving Stellar's own signatures and trades is now known, with real ledgers.
-- **Market fit.** On Stellar it fits easily: 9% of what a transaction may use, and about 9 XLM of rent a month on testnet. The time a proof takes is what holds it back today.
+- **Market fit.** On Stellar it fits easily: 9% of what a transaction may use, and about 9 XLM of rent a month on testnet, which all contracts with this code share. The time a proof takes is what holds it back today.
 - **Code quality.** Every number has the command that made it, and the slow parts are named.
 
 ## 14. What Milestone 11 needs

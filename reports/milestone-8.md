@@ -35,7 +35,7 @@ The proof and its STARK are in [`proofs/milestone-8`](../proofs/milestone-8/test
 
 **It was too old for real use.** The contract's limits in this run accept anything from the last ten years. The oldest price in this proof was already 54 minutes old when the proof was ready, partly because of the interruptions in section 5. With the limits we suggest, the contract answered `TooOld` to an earlier proof of ours, as it should.
 
-**On testnet.** The same script ran on Stellar's public testnet on the same day, with the owner's permission and the proof of Milestone 6. [price-consumer.md](../docs/price-consumer.md#one-on-testnet) names the contract and the transaction. The new proof has only been on our own network.
+**On testnet.** The same script ran on Stellar's public testnet on the same day, with the owner's permission and the proof of Milestone 6. [price-consumer.md](../docs/price-consumer.md#one-on-testnet) names the contract and the transaction. Later that day `demo.sh` put this proof there too, in transaction [`950797e5…`](https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d), with every answer as expected.
 
 ## 3. What was built
 
@@ -129,7 +129,7 @@ Milestone 11 runs all of it once more, on the last commit with code.
 
 ## 9. Limitations
 
-- **This run's contract is on a Stellar network on our own computer.** It is the same software as Stellar's, in the official container. The contract on public testnet holds the older proof.
+- **The run of section 2 ended on a Stellar network on our own computer.** It is the same software as Stellar's, in the official container. The proof went to public testnet afterwards, in a run of its own.
 - **The limits in the demo are far too loose for real use:** see section 2.
 - **Nothing runs by itself.** Somebody has to start the four commands. There is no service that keeps a price fresh.
 - An interrupted STARK proof starts from the beginning. RISC Zero keeps nothing in between.
