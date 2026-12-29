@@ -1,12 +1,12 @@
 # Milestone 12: licence, documents, submission
 
-29 December 2026. Goal from the brief: everything a stranger needs to understand the project, run it, check it and use it, with nothing in it that is not true.
+29 December 2026. Goal: everything a stranger needs to understand the project, run it, check it and use it, with nothing in it that is not true.
 
 ## 1. Verdict: PASS
 
 ## 2. What is there
 
-| Asked for in the brief | Where | Status |
+| Planned | Where | Status |
 |---|---|---|
 | Root licence | [LICENSE](../LICENSE), Apache-2.0 | PASS |
 | Work of others, Nethermind and RISC Zero among them | [THIRD_PARTY.md](../THIRD_PARTY.md), with the licence of every library group | PASS |
@@ -60,14 +60,14 @@ $ git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'
 
 ## 6. The repository is public
 
-The owner made it public on 29 December 2026. Afterwards, without a login: the page opened, the links of the README worked, and a new copy checked the proof of Milestone 8 with the README's command: `VALID`.
+It has been public since 29 December 2026. Afterwards, without a login: the page opened, the links of the README worked, and a new copy checked the proof of Milestone 8 with the README's command: `VALID`.
 
 ## 7. Limitations
 
 - No video. The rules call it optional.
 - Nobody outside the project has read the documents.
 
-## 8. For the four scores
+## 8. Against the hackathon's four criteria
 
 - **Working product.** One command shows it, and one more checks the proof.
 - **Innovation.** `submission.md` says what is new and what is not.

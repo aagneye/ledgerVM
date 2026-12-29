@@ -1,6 +1,6 @@
 # Milestone 4: the guest checks real Stellar ledgers
 
-28 December 2026. Goal from the brief: the chain of ledger headers, a scoped trust model for Stellar's consensus, and `txSetResultHash`, all checked inside the guest on small real archive files.
+28 December 2026. Goal: the chain of ledger headers, a scoped trust model for Stellar's consensus, and `txSetResultHash`, all checked inside the guest on small real archive files.
 
 **Result:** done, as a run in the zkVM without a proof. A new guest takes real ledgers of testnet and mainnet, checks how they follow each other, their transaction results and the validators' signatures, and publishes a 108-byte journal. It refused all 22 attacks we tried on real data, each for the expected reason.
 

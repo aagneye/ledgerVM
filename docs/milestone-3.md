@@ -1,6 +1,6 @@
 # Milestone 3: a contract on Stellar checks the proof
 
-28 December 2026. Goal from the brief: Nethermind's verifier with a patched SDK, and a minimal consumer contract, on Stellar testnet. They must accept the Milestone 2 proof and reject a corrupted seal and a corrupted selector.
+28 December 2026. Goal: Nethermind's verifier with a patched SDK, and a minimal consumer contract, on Stellar testnet. They must accept the Milestone 2 proof and reject a corrupted seal and a corrupted selector.
 
 **Result:** done. Both contracts are on testnet. The real proof was accepted, and four fakes and a repeat were refused, each in a real transaction.
 

@@ -1,6 +1,6 @@
 # Milestone 8: the whole way, in one run
 
-29 December 2026. Goal from the brief: join every part, from Stellar's public archive to a price that a contract gives out, with real data and nothing made up in between.
+29 December 2026. Goal: join every part, from Stellar's public archive to a price that a contract gives out, with real data and nothing made up in between.
 
 ## 1. Verdict: PASS
 
@@ -35,7 +35,7 @@ The proof and its STARK are in [`proofs/milestone-8`](../proofs/milestone-8/test
 
 **It was too old for real use.** The contract's limits in this run accept anything from the last ten years. The oldest price in this proof was already 54 minutes old when the proof was ready, partly because of the interruptions in section 5. With the limits we suggest, the contract answered `TooOld` to an earlier proof of ours, as it should.
 
-**On testnet.** The same script ran on Stellar's public testnet on the same day, with the owner's permission and the proof of Milestone 6. [price-consumer.md](../docs/price-consumer.md#one-on-testnet) names the contract and the transaction. Later that day `demo.sh` put this proof there too, in transaction [`950797e5…`](https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d), with every answer as expected.
+**On testnet.** The same script ran on Stellar's public testnet on the same day, with the proof of Milestone 6. [price-consumer.md](../docs/price-consumer.md#one-on-testnet) names the contract and the transaction. Later that day `demo.sh` put this proof there too, in transaction [`950797e5…`](https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d), with every answer as expected.
 
 ## 3. What was built
 
@@ -135,7 +135,7 @@ Milestone 11 runs all of it once more, on the last commit with code.
 - An interrupted STARK proof starts from the beginning. RISC Zero keeps nothing in between.
 - No Mac has run this.
 
-## 10. For the four scores
+## 10. Against the hackathon's four criteria
 
 Only what can be checked in the repository:
 

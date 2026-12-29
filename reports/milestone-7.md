@@ -1,6 +1,6 @@
 # Milestone 7: a contract that keeps proved prices
 
-29 December 2026. Goal from the brief: a second Soroban contract that stores the prices of Milestone 5, but only with a proof, and only if they keep every limit that was set when the contract was created. The contract from Milestone 3 stays as it is.
+29 December 2026. Goal: a second Soroban contract that stores the prices of Milestone 5, but only with a proof, and only if they keep every limit that was set when the contract was created. The contract from Milestone 3 stays as it is.
 
 ## 1. Verdict: PASS
 
@@ -8,7 +8,7 @@
 
 `contracts/price_consumer`. Anyone may send it a proof and a journal. It checks the journal first, because that is cheap, and asks the verifier last. [price-consumer.md](../docs/price-consumer.md) has all checks, error codes and settings, with a reason for each.
 
-| Asked for in the brief | How | Status |
+| Planned | How | Status |
 |---|---|---|
 | Accepts the journal of Milestone 5 | Reads it with the same code the guest writes it with, `crates/price-journal` | PASS |
 | The expected image ID | Fixed at creation, and given to the verifier with every proof | PASS |
@@ -22,14 +22,14 @@
 | Outdated settings | Prices of new validators or a new program are refused, the last price gets too old, and reading it fails. The document says how to replace the contract | PASS |
 | Safe storage | Written only after every check, kept for at least 30 days. A refused price leaves storage and events untouched, and a test compares both after every refusal | PASS |
 
-All ten kinds of test the brief lists are there: section 6 has them by file, and section 3 those with the real proof. The deployment is prepared but not done: [price-consumer.md](../docs/price-consumer.md#creating-one) has the commands. What the contract costs to use is measured in Milestone 8, on a real node.
+All ten planned kinds of test are there: section 6 has them by file, and section 3 those with the real proof. The deployment is prepared but not done: [price-consumer.md](../docs/price-consumer.md#creating-one) has the commands. What the contract costs to use is measured in Milestone 8, on a real node.
 
 Two things that Milestone 5's report asked for:
 
 - **A tiny trade can set the TWAP of a quiet moment.** The contract refuses a TWAP too far from the VWAP. The test uses what such a trade did to the average in Milestone 5's tests: a TWAP of 0.625 where everybody else traded at 0.25.
 - **A price can be older than its end suggests.** The contract counts the age from the start of the average, both when it takes a price and when somebody reads it.
 
-It also answers [SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md), Stellar's standard interface for prices, so a lending contract can read it without being changed. That was not in the brief.
+It also answers [SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md), Stellar's standard interface for prices, so a lending contract can read it without being changed. That was not planned at first.
 
 There is no admin and no upgrade. Whoever could change a setting could make up prices.
 
@@ -121,7 +121,7 @@ On Windows with the GNU toolchain, linking a debug build fails with "export ordi
 RUSTFLAGS="-C link-arg=-Wl,--exclude-all-symbols" cargo test --locked -p price-consumer
 ```
 
-## 10. For the four scores
+## 10. Against the hackathon's four criteria
 
 Only what can be checked in the repository:
 
@@ -133,5 +133,5 @@ Only what can be checked in the repository:
 ## 11. What Milestone 8 needs
 
 1. The settings of a contract, printed from this repository and not from a proof.
-2. A Stellar network on which the whole way can be run without the owner's yes: a local one.
+2. A Stellar network on which the whole way can be tried freely: a local one.
 3. Permission before anything goes to testnet.

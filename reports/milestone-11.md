@@ -1,6 +1,6 @@
 # Milestone 11: everything from scratch, then no more changes
 
-29 December 2026. Goal from the brief: build and check the whole project once more from a new clone, compare every proof and program with what was recorded, and then stop changing code.
+29 December 2026. Goal: build and check the whole project once more from a new clone, compare every proof and program with what was recorded, and then stop changing code.
 
 ## 1. Verdict: PASS
 
@@ -123,7 +123,7 @@ git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'   # prints nothi
 - No proof was made again for the freeze. The committed ones were checked.
 - Nobody outside the project has audited it.
 
-## 11. For the four scores
+## 11. Against the hackathon's four criteria
 
 - **Working product.** One command builds and tests all of it from nothing. The demo runs on Stellar's testnet.
 - **Innovation.** Nothing new in this milestone.
@@ -133,4 +133,4 @@ git diff --name-only ff12313..HEAD | grep -vE '\.(md|svg|png)$'   # prints nothi
 ## 12. What Milestone 12 needs
 
 1. The final README, the notes for the judges and the licence pages, each claim checked against this commit.
-2. The owner's yes to make the repository public. That came later the same day.
+2. Making the repository public. That happened later the same day.

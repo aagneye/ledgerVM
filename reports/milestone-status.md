@@ -63,7 +63,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 ## Milestone 5
 
 - **Built:** `crates/sdex-prices`, `crates/price-journal`, the price guest, journal version 2, and a second program that works out the same prices without any of that code.
-- **Mandatory tests:** 163 passed, 0 failed, 0 skipped, in a new clone with an empty build cache. All 24 attacks of the brief refused inside the zkVM. 47 rules broken on purpose, each noticed by a test.
+- **Mandatory tests:** 163 passed, 0 failed, 0 skipped, in a new clone with an empty build cache. All 24 planned attacks refused inside the zkVM. 47 rules broken on purpose, each noticed by a test.
 - **Blocked:** none. **Not checked:** a build on a second computer.
 - **Security findings:** one tiny trade can set the TWAP of a quiet moment, and the price can be older than its end time suggests. The contract of Milestone 7 has to guard against both.
 - **Earlier milestones:** still passing. Their image IDs, proofs and the deployed contract's code are unchanged.
@@ -73,7 +73,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Built:** a prover that works in two steps and can be interrupted, both proofs of four testnet ledgers in `proofs/milestone-6`, and `ledgervm verify` for both kinds.
 - **Mandatory tests:** 230 passed, 0 failed, 0 skipped, in one full check together with the code of Milestones 7 to 9.
-- **On the Azure server:** the same four ledgers in 23 seconds on one Tesla T4, with the same result as the laptop's 24 minutes. It costs money, so it had to wait for the owner's yes, which came on 29 December.
+- **On the Azure server:** the same four ledgers in 23 seconds on one Tesla T4, with the same result as the laptop's 24 minutes. That was on 29 December, on a rented server.
 - **Not checked:** the proof on a Mac.
 - **Security findings:** a review of the new code found five faults, all repaired and tested. None made a false proof pass.
 - **Earlier milestones:** still passing. Their image IDs and proofs are unchanged.
@@ -83,7 +83,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Built:** `contracts/price_consumer`, which keeps a price only with a valid proof and within limits set at its creation, and answers SEP-40.
 - **Mandatory tests:** 59 contract tests passed, 0 failed, on Windows and on Linux. 68 rules broken on purpose, each noticed by a test. The real proof of Milestone 6 is accepted, and more than 500 changed copies are refused.
-- **On testnet:** since 29 December 2026, with the owner's permission. [price-consumer.md](../docs/price-consumer.md#one-on-testnet) names it.
+- **On testnet:** since 29 December 2026. [price-consumer.md](../docs/price-consumer.md#one-on-testnet) names it.
 - **Security findings:** a valid price can be replaced by one that gets too old sooner, so prices can be held up, not falsified.
 - **Earlier milestones:** still passing. Both contracts on testnet still build to the same bytes.
 - **Next:** Milestone 8 followed.

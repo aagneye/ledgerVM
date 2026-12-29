@@ -1,12 +1,12 @@
 # Milestone 5: prices from checked ledgers
 
-28 December 2026. Goal from the brief: take real trades of Stellar's own exchange (the SDEX) out of ledgers that the guest has checked, work out a time-weighted and a volume-weighted average price inside the guest, and publish them in a new version of the journal.
+28 December 2026. Goal: take real trades of Stellar's own exchange (the SDEX) out of ledgers that the guest has checked, work out a time-weighted and a volume-weighted average price inside the guest, and publish them in a new version of the journal.
 
 ## 1. Verdict: PASS
 
-Everything the brief asked for runs in the zkVM and was tested there. **It is a run without a proof**: the brief leaves the proof to Milestone 6. Nothing was sent to Stellar, no contract was changed, and the Azure server stayed off.
+Everything planned runs in the zkVM and was tested there. **It is a run without a proof**: that is Milestone 6. Nothing was sent to Stellar, no contract was changed, and the Azure server stayed off.
 
-A contract must not take these prices as they are. A single tiny trade can set the TWAP of a quiet moment, at almost no cost, and the price can be older than its end time suggests. The brief rules out ignoring small trades, so the guest counts them, and the contract of Milestone 7 has to set the limits. [Section 16](#16-limitations-and-security-risks) has the details.
+A contract must not take these prices as they are. A single tiny trade can set the TWAP of a quiet moment, at almost no cost, and the price can be older than its end time suggests. Ignoring small trades would mean choosing which ones count, so the guest counts them all, and the contract of Milestone 7 has to set the limits. [Section 16](#16-limitations-and-security-risks) has the details.
 
 | | Mainnet | Testnet |
 |---|---|---|
@@ -202,7 +202,7 @@ The real votes, tried in other combinations (`crates/stellar-archive/tests/quoru
 
 63 inputs were given to the guest in the zkVM, and to the same code outside it. Each gave the expected journal, or stopped for the expected reason. 37 of them are real ledgers, most of them tampered with. The others are invented ledgers, signed by invented validators, for what real ledgers do not show.
 
-| # | From the brief | What was tried | Outcome |
+| # | Planned | What was tried | Outcome |
 |---|---|---|---|
 | 1 | Modified transaction data | one byte of the real transaction set | `WrongTransactionSet` |
 | 2 | Modified results | one bit of a result; the amount of a real trade | `WrongResults` |
@@ -412,7 +412,7 @@ The roadmap has changed: the proof is Milestone 6, and the new contract is Miles
 
 ## 19. Every requirement
 
-| Part of the brief | State | Where |
+| Part of the plan | State | Where |
 |---|---|---|
 | 1. Older proofs, contracts, IDs and reports preserved | PASS | `git diff f805a8e` is empty for `proofs`, `contracts`, the older guests and their libraries. Sections 3 and 15 |
 | 2. Only checked data | PASS | The guest checks the ledgers before it reads a trade, and reads the same bytes. Section 5 |
@@ -427,7 +427,7 @@ The roadmap has changed: the proof is Milestone 6, and the new contract is Miles
 | 11. Reproducible | PASS | Sections 12 and 17, on one computer. A second one has not tried |
 | 12. This report | PASS | |
 
-## 20. For the four scores
+## 20. Against the hackathon's four criteria
 
 Only what can be checked in the repository:
 

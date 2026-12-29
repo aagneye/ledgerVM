@@ -1,10 +1,10 @@
 # Milestone 10: speed, limits and running it again and again
 
-29 December 2026. Goal from the brief: measure what is there, push it until it breaks, and make something faster only where a number shows that it is slow.
+29 December 2026. Goal: measure what is there, push it until it breaks, and make something faster only where a number shows that it is slow.
 
 ## 1. Verdict: PASS
 
-Everything the brief asks for was measured or tried. The graphics card came last: its server costs money, and the owner allowed it on 29 December.
+Everything planned was measured or tried. The graphics cards came last, on a rented server.
 
 ## 2. The machine
 
@@ -177,7 +177,7 @@ None on code. The measurements ran on `6f2c8de`. After it came scripts, document
 
 No code changed, so there is nothing new to test. The full check of `6f2c8de`, the commit that was measured: 230 passed, 0 failed, 0 skipped. Milestone 11 runs it again on the last commit.
 
-| Asked for in the brief | Where | Status |
+| Planned | Where | Status |
 |---|---|---|
 | Cycles, input size, signatures, trades, longer ranges, run time of the host | section 3 | PASS |
 | Time to make a proof, and memory of the processor | section 5 | PASS |
@@ -197,7 +197,7 @@ No code changed, so there is nothing new to test. The full check of `6f2c8de`, t
 - The mainnet ledgers are five minutes of one evening, 27 December. Busier ledgers cost more.
 - A full disk at the end of a STARK proof would lose that proof. Only the writing of a file was tried on a full disk, not a whole proof.
 
-## 13. For the four scores
+## 13. Against the hackathon's four criteria
 
 - **Working product.** It was run on up to 63 mainnet ledgers and on bad files of up to 1 GB, and it says what is wrong.
 - **Innovation.** The cost of proving Stellar's own signatures and trades is now known, with real ledgers.

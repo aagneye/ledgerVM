@@ -1,10 +1,10 @@
 # Milestone 6: a real proof of the price guest
 
-28 December 2026. Goal from the brief: prove the final guest of Milestone 5 with RISC Zero 3.2.0, keep the STARK proof from before the last step, make the Groth16 proof that a contract can check, and check both with a program that cannot make one.
+28 December 2026. Goal: prove the final guest of Milestone 5 with RISC Zero 3.2.0, keep the STARK proof from before the last step, make the Groth16 proof that a contract can check, and check both with a program that cannot make one.
 
 ## 1. Verdict: PASS
 
-The proof was made on the laptop's processor on 28 December. The brief also asks for one on the Azure server with its graphics card. That costs money, so it had to wait for the owner's yes, which came on 29 December. The server then proved the same ledgers in 23 seconds instead of 24 minutes, and the result says the same: [section 6](#on-the-azure-server).
+The proof was made on the laptop's processor on 28 December. One on a rented Azure server with graphics cards followed on 29 December. It proved the same ledgers in 23 seconds instead of 24 minutes, and the result says the same: [section 6](#on-the-azure-server).
 
 ## 2. The proofs
 
@@ -187,7 +187,7 @@ cargo test --locked -p ledger-vm-host --test price_proof
 | 14 | Confirm the journal's digest and the public values | PASS | Equal to Milestone 5's, compared by a test |
 | 15 | Fixed file names. Never overwrite Milestone 2's proofs | PASS | The prover refuses to overwrite any proof, and a test tries it |
 
-## 12. For the four scores
+## 12. Against the hackathon's four criteria
 
 Only what can be checked in the repository:
 

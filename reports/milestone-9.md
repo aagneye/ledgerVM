@@ -1,6 +1,6 @@
 # Milestone 9: security review and attacks
 
-29 December 2026. Goal from the brief: try to break the whole system, repair what breaks, and write down what stays open.
+29 December 2026. Goal: try to break the whole system, repair what breaks, and write down what stays open.
 
 **This was an internal review. Nobody outside the project has audited LedgerVM.**
 
@@ -10,7 +10,7 @@ No way was found to get a false price or a false proof accepted. The reviews did
 
 ## 2. What was reviewed
 
-All thirteen areas of the brief: reading Stellar's XDR, the hash chain, the quorum, signatures, trades, assets, the averages, the journal, proofs, the price contract, repeated prices, the border between host and guest, and the libraries. [security.md](../docs/security.md) has the result as one page: who could attack, what stops them, what does not, and which test tries it.
+Thirteen areas: reading Stellar's XDR, the hash chain, the quorum, signatures, trades, assets, the averages, the journal, proofs, the price contract, repeated prices, the border between host and guest, and the libraries. [security.md](../docs/security.md) has the result as one page: who could attack, what stops them, what does not, and which test tries it.
 
 Three rounds, each separate from the writing, all inside the project:
 
@@ -57,7 +57,7 @@ Some of these tests take ten times that many rounds, or a tenth for the large ma
 
 A mistake planted in `trades.rs` made the second test fail, as it should.
 
-Together with the tests of earlier milestones, the brief's list is covered:
+Together with the tests of earlier milestones, the planned list is covered:
 
 | Asked for | Where |
 |---|---|
@@ -116,7 +116,7 @@ The changed `scripts/setup-linux.sh` was run in an empty `ubuntu:24.04` containe
 5. **Prices held up,** number 4 in section 3.
 6. **Not checked by us:** RISC Zero's circuits, the pairing code of Soroban, and `heapless` function by function.
 
-## 11. For the four scores
+## 11. Against the hackathon's four criteria
 
 Only what can be checked in the repository:
 

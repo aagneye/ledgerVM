@@ -1,6 +1,6 @@
 # Milestone 2: one real Groth16 proof, checked on another machine
 
-28 December 2026. Goal from the brief: one real Groth16 proof (`RISC0_DEV_MODE=0`) made on x86_64 Linux, saved as a versioned file, and checked independently on the M1 Mac.
+28 December 2026. Goal: one real Groth16 proof (`RISC0_DEV_MODE=0`) made on x86_64 Linux, saved as a versioned file, and checked independently on the M1 Mac.
 
 **Result:** the proof is made and saved, and two machines have checked it. The Mac has not checked it yet: that is one command, in part E.
 

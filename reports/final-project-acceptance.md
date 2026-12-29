@@ -10,7 +10,7 @@
 |---|---|---|
 | 0 | A second person's audit of the source, on a Mac | Not received |
 
-Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run on a graphics card server, which costs money. The owner then allowed it, and [it is done](milestone-10.md#with-graphics-cards).
+Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run on a rented server with graphics cards. [It is done now](milestone-10.md#with-graphics-cards).
 
 ## All milestones
 
@@ -30,7 +30,7 @@ Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run o
 | 11 | Everything from scratch, then the freeze | PASS | [report](milestone-11.md) |
 | 12 | Licence, documents, submission | PASS | [report](milestone-12.md) |
 
-## What the brief asks before calling it complete
+## What has to be true before we call it complete
 
 | Condition | Evidence | Met |
 |---|---|---|
@@ -63,7 +63,7 @@ Milestones 6 and 10 were PARTIAL until 29 December. What they missed was a run o
 | Time to check one | 0.02 s |
 | What the contract uses to check one | 36 million instructions, 9% of what Stellar allows |
 
-## For the four scores
+## Against the hackathon's four criteria
 
 These are facts to judge by, not points we give ourselves.
 

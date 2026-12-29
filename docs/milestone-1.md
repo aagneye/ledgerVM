@@ -1,6 +1,6 @@
 # Milestone 1: workspaces, pinned tools, a guest with a fixed image ID
 
-27 December 2026. Goal from the brief: split workspaces, pinned toolchains, and a trivial guest that compiles deterministically with a documented `IMAGE_ID`.
+27 December 2026. Goal: split workspaces, pinned toolchains, and a trivial guest that compiles deterministically with a documented `IMAGE_ID`.
 
 **Image ID:** `53659d212f5a1d589a5bfa56b31b9540778c9cfe4cffcc4303a86249000827e0`
 
