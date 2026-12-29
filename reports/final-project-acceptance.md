@@ -1,0 +1,77 @@
+# Is LedgerVM finished?
+
+29 December 2026. This page sums up all milestones and says what the evidence allows us to claim. Each line points to a report with the commands and their results.
+
+## Verdict: PARTIAL
+
+**Everything needed to use, check and submit the project works, and no known fault lets a false price or proof through.** It is not a full PASS, because three milestones have a part that was not done:
+
+| Milestone | Missing | Why |
+|---|---|---|
+| 0 | A second person's audit of the source, on a Mac | Not received |
+| 6 | A proof of prices on a graphics card server | It costs money and waits for the owner's yes. The laptop made the proofs instead |
+| 10 | Time and memory of a graphics card | The same |
+
+## All milestones
+
+| # | Goal | Verdict | Report |
+|---|---|---|---|
+| 0 | Audit and feasibility | PARTIAL | [findings](../docs/upstream-findings.md), [laptop test](../docs/laptop-proof.md) |
+| 1 | Pinned toolchains, a guest with a fixed image ID | PASS | [report](../docs/milestone-1.md) |
+| 2 | A real Groth16 proof | PASS | [report](../docs/milestone-2.md) |
+| 3 | Verifier and first contract on testnet | PASS | [report](../docs/milestone-3.md), [security checks](milestone-3-security-checks.md) |
+| 4 | Stellar's ledgers checked in the guest | PASS | [report](../docs/milestone-4.md) |
+| 5 | Trades, TWAP and VWAP | PASS | [report](milestone-5.md) |
+| 6 | A real proof of prices | PARTIAL | [report](milestone-6.md) |
+| 7 | The price contract | PASS | [report](milestone-7.md) |
+| 8 | One run, from ledgers to a contract | PASS | [report](milestone-8.md) |
+| 9 | Security review and attacks | PASS | [report](milestone-9.md) |
+| 10 | Speed and limits | PARTIAL | [report](milestone-10.md) |
+| 11 | Everything from scratch, then the freeze | PASS | [report](milestone-11.md) |
+| 12 | Licence, documents, submission | PASS | [report](milestone-12.md) |
+
+## What the brief asks before calling it complete
+
+| Condition | Evidence | Met |
+|---|---|---|
+| Every milestone has passed | the table above | **no**, three are PARTIAL |
+| All required functions work | [Milestone 11](milestone-11.md) | yes |
+| All required tests pass | 230 in Linux and 194 in Windows, 0 failed, 0 skipped | yes |
+| Earlier milestones still work | their tests are in the same run, and nothing old was changed | yes |
+| Proofs checked by something else than the prover | `ledgervm`, which cannot make proofs, on two systems, and the contracts | yes |
+| The contract works | on testnet and on a network of our own | yes |
+| The whole way was shown | [Milestone 8](milestone-8.md#2-the-run) | yes |
+| Security limits are written down | [security.md](../docs/security.md) | yes |
+| Speed was measured | [Milestone 10](milestone-10.md) | yes, without a graphics card |
+| Others can repeat it | [Milestone 11](milestone-11.md#6-the-commands-in-the-documents) | yes, on this laptop. **No other computer has tried** |
+| Documents say what the program does | each claim compared with the code, [Milestone 12](milestone-12.md#3-how-the-texts-were-checked) | yes |
+| No critical fault is open | none in this repository. BN254 and the setup key are risks we cannot repair | yes |
+
+## The main numbers
+
+| | |
+|---|---|
+| Last commit with code | `ff12313` |
+| Tests | 230 passed, 0 failed, 0 skipped |
+| Rules broken on purpose, one at a time | 142, each noticed by a test |
+| Real proofs | 6 files, all `VALID`. Their SHA-256 are in [Milestone 11](milestone-11.md#5-every-proof-and-program) |
+| Program that proves prices | image ID `e70c5bca23e571e18a138f2b9c3b50d21af462ec499782ccf82d8e41263d0ddc` |
+| Price contract on testnet | `CALNNMIL6XTGIKDFLE2CUNQV2YYOS3KHHUPESZ6WSE4GBDMFOSKAA6VO` |
+| Time for a proof on a laptop | 24 minutes for 4 testnet ledgers, 42 minutes for 12 |
+| Time to check one | 0.02 s |
+| What the contract uses to check one | 36 million instructions, 9% of what Stellar allows |
+
+## For the four scores
+
+These are facts to judge by, not points we give ourselves.
+
+- **Working product (30).** One command shows it: `./scripts/demo.sh`. Weak spots: it is slow, somebody has to start each proof, and the newest version of the demo has run only on a Stellar network of our own.
+- **Innovation (25).** The price is proved from the validators' signatures up to the average. We know of no other on Stellar, and we have not searched everywhere. The zkVM, the verifier and SEP-40 are the work of others.
+- **Market fit (25).** Lending protocols need prices that cannot be bent in a quiet market, and $10 million was lost that way in February 2026. Nobody uses LedgerVM yet, and at today's speed on a laptop nobody could for a busy mainnet pair.
+- **Code quality (20).** One command builds and tests everything from nothing. Every image ID and contract can be built again, byte for byte.
+
+## What only the owner can do
+
+1. Make the repository public. Judges cannot see it before that.
+2. Send the submission before 01:30 on 30 December, Indian time. The text is in [submission.md](../docs/submission.md).
+3. If wanted: allow the graphics card server, which would close Milestones 6 and 10.
