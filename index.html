@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LedgerVM: try to fake this price</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A price of XLM that comes with a proof. Change it, and Stellar's testnet refuses it, live in your browser.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161615);--ink:light-dark(#111,#f3f3f0);--soft:light-dark(#5c5c58,#aaa9a3);--plane:light-dark(#e6e6e2,#262624);--yes:#ffe600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+h1,h2{font-weight:600;line-height:1.08;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(24px,2.6vw,32px)}
+p{max-width:66ch;margin:.5em 0}
+a{color:inherit;text-underline-offset:3px}
+small,.soft{color:var(--soft);font-size:15px}
+.try{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:32px}
+.ask{background:var(--plane);padding:clamp(20px,3vw,40px)}
+.say{background:#111;color:#fff;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:center;transition:background .2s}
+.say.yes{background:var(--yes);color:#111}
+.say b{font-size:clamp(34px,4.6vw,56px);line-height:1.05;font-weight:600}
+.say p{margin:.7em 0 0}.say code{font-size:14px;opacity:.8;overflow-wrap:anywhere}
+label{display:block;font-size:19px}
+.price{display:flex;align-items:baseline;gap:.35em;flex-wrap:wrap;margin:.1em 0 .4em}
+.price span{font-size:24px}
+input{font:600 clamp(26px,4.3vw,52px)/1.2 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;border-bottom:3px solid currentColor;padding:4px 0;width:min(100%,10.2em);border-radius:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{font:500 16px/1.2 inherit;font-family:inherit;min-height:46px;padding:10px 18px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:3px}
+.plane{background:var(--plane)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px 32px;margin:24px 0}
+dt{color:var(--soft);font-size:15px}dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 40px;margin:24px 0}
+ol b{display:block;font-size:20px}
+ul{padding-left:1.1em}li{margin:.3em 0}
+@media(max-width:760px){.try{grid-template-columns:minmax(0,1fr)}.say{position:sticky;bottom:0;min-height:150px;padding-block:18px}.say b{font-size:30px}.say p{margin:.3em 0 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="band"><div class="in">
+  <h1>Try to fake this price</h1>
+  <p>A lending app on Stellar has to know what XLM is worth. If somebody feeds it a false price, they can empty it. LedgerVM gives the price together with a mathematical proof that it comes from Stellar's own trades. <b>Change the price below, and Stellar refuses it.</b></p>
+  <form class="try" id="form">
+    <div class="ask">
+      <label for="price">On average, one XLM was worth</label>
+      <div class="price"><input id="price" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="24"><span>USDC</span></div>
+      <p class="soft" id="about"></p>
+      <div class="row">
+        <button class="main" id="ask">Ask Stellar</button>
+        <button type="button" id="real">The proved price</button>
+        <button type="button" id="ten">Ten times more</button>
+        <button type="button" id="last">Change the last digit</button>
+        <button type="button" id="break">Damage the proof</button>
+      </div>
+    </div>
+    <div class="say" id="say" role="status" aria-live="polite"><b id="word">Asking Stellar</b><p id="why"></p><p><code id="raw"></code></p></div>
+  </form>
+  <p><small>Each press asks the proof checker on Stellar's test network, straight from your browser. It is a trial run: no wallet, no money, and nothing is written. The price is from Stellar's main network, and the proof is a real one.</small></p>
+</div></section>
+
+<section class="band plane"><div class="in">
+  <h2>A contract already keeps such a price</h2>
+  <p id="heldNote">Reading it from Stellar's test network.</p>
+  <dl id="held"></dl>
+  <p><small>This one is a price of test money, from twelve ledgers of the test network, so the number itself means nothing. The contract took it only after checking its proof. It has no admin, and nobody can change its limits. They are loose here, so that this page keeps working: a price may be up to ten years old. A real app would allow about an hour.</small></p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>No price company to trust</h2>
+  <ol>
+    <li><b>Stellar's validators signed it</b>A program reads real ledgers and checks the validators' signatures. You trust those validators, as every app on Stellar does.</li>
+    <li><b>The program is proved</b>It works out the average inside a zkVM, which proves that exactly this program ran.</li>
+    <li><b>The contract checks</b>It refuses a wrong proof. It also refuses a price that is older, or from a quieter market, than its limits allow.</li>
+  </ol>
+  <p><b>What this page does not show:</b> making a new proof. This one took 32 minutes on a graphics card, on 29 December 2026.</p>
+  <p><b>What a proof cannot show:</b> that the market was fair. The trades are real, but somebody with enough money can still move a real price.</p>
+  <p><b>Not for real money yet.</b> Nobody outside the project has audited it. <a href="https://github.com/aagneye/ledgerVM/blob/main/docs/security.md">Every open risk</a></p>
+  <ul>
+    <li><a href="https://github.com/aagneye/ledgerVM">The code, and how to run it yourself</a></li>
+    <li><a href="https://stellar.expert/explorer/testnet/contract/CACIYXDY3GE5LRLNF3YF2BUCZLNSU2H3XE4PMZCEKVJLAZFKZ6LOP6GU">The proof checker this page asks</a></li>
+    <li><a href="https://stellar.expert/explorer/testnet/contract/CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE">The contract that keeps the price</a></li>
+  </ul>
+</div></section>
+</main>
+<script type="module">
+// The proof from proofs/milestone-10/pubnet-66246071-66246270, and two unsigned calls that the
+// Stellar CLI built. In "verify" the seal, and the SHA-256 of the journal, are swapped in below.
+const DATA = {
+  "seal": "2f34b762161b8da7a86b07c743a0cad0483956d3be8d6c714a6c6324a202ae88e6dd87872a20c197eaac5e4f6dc0688108558917f23be52b102113d6d495031146636ec813670073de5f64cc54471795ad75ba3802fd49c6b94f2ffbb6d8f5c6736fcb1a1056c8279558fce774493044de504394cf94fb14c3bd676eaa0e195878439e821a200a1a30a83a84fa4866430c3e1f7e904db62c1bffc4e2376580756e00b0dd0b8627b81022a56c568de3a454580f2b4a79e5282da9ec0e8cb977a22a06e2082e3642b24290ac331205da656d129543896707cad2a454e57c4e52cf3724541a0e89ae3211a3f276339cac3abf800370ae38013d49a928e550e1a5a19d281dc0",
+  "journal": "000000027ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979040355b75766e6799d1ef69ce03f114530a06d922dd64b5e885da907a453841d5f93f6da065dfc53828a8c2625cfb574ed10c632b056073b6fc775abb3c5264603f2d5b703f2d67e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015553444300000000000000003b9911380efe988ba0a8900eb1cfe44f366f7dbe946bed077240f7f624df15c5000001a2c0429c4d000001a2c050b9bc00000045000000000000000000000002f08c3d2e000000000000000000000000543ec84b000000000000000000000a2e2366ab44000000000000000000000a2e765418900000000e",
+  "verify": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQABeowAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAEEjFx42YnVxW0u8F0GgsrbKmj7uTj2ZERVUrBkqs+W5wAAAAZ2ZXJpZnkAAAAAAAMAAAANAAABBC80t2IWG42nqGsHx0OgytBIOVbTvo1scUpsYySiAq6I5t2HhyogwZfqrF5PbcBogQhViRfyO+UrECET1tSVAxFGY27IE2cAc95fZMxURxeVrXW6OAL9Sca5Ty/7ttj1xnNvyxoQVsgnlVj853RJMETeUEOUz5T7FMO9Z26qDhlYeEOeghogChowqDqE+khmQww+H36QTbYsG//E4jdlgHVuALDdC4YnuBAipWxWjeOkVFgPK0p55SgtqewOjLl3oioG4gguNkKyQpCsMxIF2mVtEpVDiWcHytKkVOV8TlLPNyRUGg6JrjIRo/J2M5ysOr+AA3CuOAE9Sako5VDhpaGdKB3AAAAADQAAACDnDFvKI+Vx4YoTjyucO1DSGvRi7EmXgsz4LY5BJj0N3AAAAA0AAAAgnO6XpL6nrQT6Pbuvhp+GaMjQjFUBiO8xLEew9uri13sAAAAAAAAAAAAAAAA=",
+  "freshPrice": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQABeowAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAE04mwHcPZ+uwcH8/OyzZ/5QpKBSqya6kiwRqx7S4PXEgAAAAtmcmVzaF9wcmljZQAAAAAAAAAAAAAAAAAAAAAA"
+};
+const RPC = "https://soroban-testnet.stellar.org";
+const SEAL_AT = 136, DIGEST_AT = 444; // bytes in DATA.verify
+const TWAP_AT = 256; // bytes in the journal, which docs and crates/price-journal describe
+const $ = (id) => document.getElementById(id);
+
+const fromHex = (hex) => Uint8Array.from(hex.match(/../g), (byte) => parseInt(byte, 16));
+const fromBase64 = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
+const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+
+/** A whole number out of big-endian bytes. */
+const number = (bytes, at, length) =>
+  bytes.slice(at, at + length).reduce((sum, byte) => (sum << 8n) | BigInt(byte), 0n);
+
+const decimal = (value, decimals) => {
+  const digits = value.toString().padStart(decimals + 1, "0");
+  return `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
+};
+
+/** "0.5" as a whole number of 10^-14, or null if it is not such a price. */
+const parse = (text) => {
+  const parts = /^\s*(\d{1,12})(?:[.,](\d{0,14}))?\s*$/.exec(text);
+  return parts && BigInt(parts[1] + (parts[2] ?? "").padEnd(14, "0"));
+};
+
+const when = (ms) =>
+  new Date(Number(ms)).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }) + " UTC";
+
+/** Runs a call on Stellar's test network without sending it. */
+async function simulate(transaction) {
+  const answer = await fetch(RPC, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "simulateTransaction", params: { transaction } }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const { result } = await answer.json();
+  if (!result) throw new Error("no result");
+  return result;
+}
+
+const seal = fromHex(DATA.seal);
+const journal = fromHex(DATA.journal);
+const proved = number(journal, TWAP_AT, 16);
+let damaged = false;
+
+/** Asks the proof checker whether this proof shows this price. */
+async function check(price, damage) {
+  const claim = journal.slice();
+  for (let at = 15, rest = price; at >= 0; at--, rest >>= 8n) claim[TWAP_AT + at] = Number(rest & 255n);
+  const call = fromBase64(DATA.verify);
+  const proof = seal.slice();
+  if (damage) proof[proof.length - 1] ^= 1;
+  call.set(proof, SEAL_AT);
+  call.set(new Uint8Array(await crypto.subtle.digest("SHA-256", claim)), DIGEST_AT);
+  return simulate(toBase64(call));
+}
+
+function show(word, why, raw, accepted) {
+  $("word").textContent = word;
+  $("why").textContent = why;
+  $("raw").textContent = raw;
+  $("say").classList.toggle("yes", accepted);
+}
+
+async function ask() {
+  const price = parse($("price").value);
+  if (price === null) return show("Not a price", "Write a number with up to 14 decimals, such as 0.5.", "", false);
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach((button) => (button.disabled = true));
+  show("Asking Stellar", "", "", false);
+  try {
+    const result = await check(price, damaged);
+    const refusal = /Error\((Contract|Crypto), #?\w+\)/.exec(result.error ?? "");
+    const ledger = `Stellar's testnet, ledger ${result.latestLedger}`;
+    if (refusal) {
+      const why = damaged ? "One digit of the proof was changed, so it proves nothing." : "The proof is about another price. Nobody can make it fit this one.";
+      show("Refused", why, `${refusal[0]} from ${ledger}`, false);
+    } else if (!result.error && result.results?.length === 1) {
+      show("Accepted", "The proof fits this price.", `No error from ${ledger}`, true);
+    } else throw new Error("unexpected answer");
+  } catch {
+    // Never shown as a refusal: nobody has checked anything.
+    show("No answer", "Stellar's test network did not answer, so nothing was checked. Try again in a moment.", "", false);
+  } finally {
+    buttons.forEach((button) => (button.disabled = false));
+  }
+}
+
+/** Reads the values this contract gives: a map from names to numbers and bytes. */
+function readMap(bytes) {
+  let at = 0;
+  const take = (length) => ((at += length), number(bytes, at - length, length));
+  const value = () => {
+    const kind = Number(take(4));
+    const size = { 3: 4, 5: 8, 9: 16, 10: 16 }[kind];
+    if (size) return take(size);
+    if (kind !== 13 && kind !== 15) throw new Error(`unexpected value ${kind}`);
+    const length = Number(take(4));
+    const text = bytes.slice(at, at + length);
+    at += Math.ceil(length / 4) * 4;
+    return kind === 15 ? new TextDecoder().decode(text) : text;
+  };
+  if (take(4) !== 17n || take(4) !== 1n) throw new Error("not a map");
+  const fields = {};
+  for (let left = take(4); left > 0n; left--) fields[value()] = value();
+  return fields;
+}
+
+async function held() {
+  try {
+    const result = await simulate(DATA.freshPrice);
+    const price = readMap(fromBase64(result.results[0].xdr));
+    const lines = [
+      ["One XLM, by time", `${decimal(price.twap, 14)} USDC`],
+      ["One XLM, by volume", `${decimal(price.vwap, 14)} USDC`],
+      ["Trades", `${price.trade_count}`],
+      ["Ledgers", `${price.start_ledger} to ${price.end_ledger}`],
+      ["The average began", when(price.start_ms)],
+    ];
+    $("held").replaceChildren(...lines.map(([name, text]) => {
+      const pair = document.createElement("div");
+      const [term, detail] = ["dt", "dd"].map((tag) => document.createElement(tag));
+      term.textContent = name;
+      detail.textContent = text;
+      pair.append(term, detail);
+      return pair;
+    }));
+    $("heldNote").textContent = `Read from Stellar's test network just now, at ledger ${result.latestLedger}.`;
+  } catch {
+    $("heldNote").textContent = "Stellar's test network did not answer. Reload the page to try again.";
+  }
+}
+
+const start = number(journal, 204, 8), end = number(journal, 212, 8);
+const seconds = Number(end - start) / 1000;
+$("about").textContent = `Stellar's main network, ledgers ${number(journal, 100, 4)} to ${number(journal, 104, 4)}: ` +
+  `${number(journal, 220, 4)} trades in ${Math.floor(seconds / 60)} minutes and ${Math.round(seconds % 60)} seconds, from ${when(start)}.`;
+
+const offer = (price, damage = false) => {
+  $("price").value = decimal(price, 14);
+  damaged = damage;
+  ask();
+};
+$("real").onclick = () => offer(proved);
+$("ten").onclick = () => offer(proved * 10n);
+$("last").onclick = () => offer(proved + 1n);
+$("break").onclick = () => offer(proved, true);
+$("price").oninput = () => (damaged = false);
+$("form").onsubmit = (event) => (event.preventDefault(), ask());
+offer(proved);
+held();
+</script>
+</body>
+</html>
