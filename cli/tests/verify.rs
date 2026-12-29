@@ -1,6 +1,10 @@
 //! Runs the program on committed proofs, and on changed copies.
 
-use std::{fs, path::PathBuf, process::Command};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 use serde_json::Value;
 
@@ -49,6 +53,30 @@ fn accepts_the_committed_proof() {
     assert!(accepted, "{printed}");
     assert!(printed.starts_with("VALID"), "{printed}");
     assert!(printed.contains("Stellar data  none"), "{printed}");
+}
+
+/// The files in this folder and below it.
+fn files(folder: &Path) -> Vec<PathBuf> {
+    let entries = fs::read_dir(folder).unwrap();
+    let paths = entries.map(|entry| entry.unwrap().path());
+    paths
+        .flat_map(|path| match path.is_dir() {
+            true => files(&path),
+            false => vec![path],
+        })
+        .collect()
+}
+
+#[test]
+fn accepts_every_proof_in_this_repository() {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../proofs");
+    let mut proofs = files(&folder);
+    proofs.retain(|file| file.extension().is_some_and(|name| name == "json"));
+    assert!(proofs.len() >= 8, "{proofs:?}");
+    for proof in proofs {
+        let (accepted, printed) = verify(proof.to_str().unwrap());
+        assert!(accepted, "{}: {printed}", proof.display());
+    }
 }
 
 #[test]
