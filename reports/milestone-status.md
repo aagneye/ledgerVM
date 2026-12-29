@@ -14,11 +14,11 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 3 | Verifier and consumer contract on testnet | PASS | `ac14ef6` to `124993d` | [report](../docs/milestone-3.md), [final security checks](milestone-3-security-checks.md) |
 | 4 | Stellar's ledgers checked inside the guest | PASS | `124993d` to `f805a8e` | [report](../docs/milestone-4.md) |
 | 5 | Trades from those ledgers, with TWAP and VWAP | PASS | `f805a8e` to `428c592`, then documents | [report](milestone-5.md) |
-| 6 | A real proof of the price guest | PARTIAL | `7d0b9eb` to `b8b532d`, then the report | [report](milestone-6.md) |
+| 6 | A real proof of the price guest | PASS | `7d0b9eb` to `b8b532d`, then the report | [report](milestone-6.md) |
 | 7 | A second consumer contract, for prices | PASS | `323889c` and `d4360a3`, then the report | [report](milestone-7.md) |
 | 8 | One full run, from ledgers to a contract | PASS | `811c224` to `4a95836`, together with Milestones 7 and 9 | [report](milestone-8.md) |
 | 9 | Security review, fuzzing and attack tests | PASS | `0b14b07`, `f9d9d3a`, `5bf0821`, `84e4f5e` | [report](milestone-9.md) |
-| 10 | Speed, limits and recovery | PARTIAL | none on code | [report](milestone-10.md) |
+| 10 | Speed, limits and recovery | PASS | none on code | [report](milestone-10.md) |
 | 11 | Everything tested from scratch, then no more changes | PASS | frozen at `ff12313` | [report](milestone-11.md) |
 | 12 | Licence, documents and submission | PASS | `baea631` to the end, documents only | [report](milestone-12.md) |
 
@@ -73,7 +73,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Built:** a prover that works in two steps and can be interrupted, both proofs of four testnet ledgers in `proofs/milestone-6`, and `ledgervm verify` for both kinds.
 - **Mandatory tests:** 230 passed, 0 failed, 0 skipped, in one full check together with the code of Milestones 7 to 9.
-- **Blocked:** the run on the Azure server and its GPU numbers. It costs money and waits for the owner's yes. Nothing later depends on it: the laptop made the proof.
+- **On the Azure server:** the same four ledgers in 23 seconds on one Tesla T4, with the same result as the laptop's 24 minutes. It costs money, so it had to wait for the owner's yes, which came on 29 December.
 - **Not checked:** the proof on a Mac.
 - **Security findings:** a review of the new code found five faults, all repaired and tested. None made a false proof pass.
 - **Earlier milestones:** still passing. Their image IDs and proofs are unchanged.
@@ -108,9 +108,9 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 ## Milestone 10
 
-- **Measured:** up to 63 mainnet ledgers in the guest, two real proofs, the check of a proof, what the contract uses and costs on testnet, and bad files of up to 1 GB.
-- **Blocked:** time and memory of a graphics card. The server costs money and waits for the owner's yes. Nothing later depends on it.
-- **Findings:** the proof is slow, and nothing outside the guest can change that. Nothing was made faster, so nothing changed.
+- **Measured:** up to 63 mainnet ledgers in the guest, two real proofs on the laptop, the check of a proof, what the contract uses and costs on testnet, and bad files of up to 1 GB.
+- **With graphics cards:** the first proofs of mainnet prices, up to 200 ledgers in 32 minutes on one Tesla T4, with 10,175 MiB of its memory. Three cards at once proved three ranges without slowing each other.
+- **Findings:** the proof is what takes the time. A graphics card makes it about 60 to 70 times faster, without a change to the code.
 - **Earlier milestones:** no code changed.
 - **Next:** Milestone 11 followed.
 
@@ -118,7 +118,8 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 
 - **Frozen:** `ff12313` is the last commit with code. After it only documents and pictures change.
 - **Mandatory tests:** 230 passed, 0 failed, 0 skipped in Linux, and 194 in Windows, both from a new clone with empty build folders.
-- **Not checked:** a Mac or a second computer.
+- **Second computer:** the full check also passed on the Azure server, with empty build folders: 230 passed, 0 failed, 0 skipped.
+- **Not checked:** a Mac.
 - **Security findings:** nothing new.
 - **Earlier milestones:** still passing. Image IDs, proofs and the contracts on testnet are unchanged.
 - **Next:** Milestone 12 followed.

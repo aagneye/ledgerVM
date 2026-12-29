@@ -65,10 +65,10 @@ flowchart TD
 | Works, with a real proof or a real run | Not there |
 |---|---|
 | Trades of Stellar's own exchange, from testnet and mainnet ledgers | Exchanges that run as contracts (Soroban AMMs) |
-| Real proofs of testnet prices, made on a laptop | A proof of mainnet prices. The guest accepts mainnet ledgers, but they take about eight times the work of testnet's |
+| Real proofs of prices: of testnet on a laptop, and [of mainnet on a graphics card](proofs/milestone-10/README.md) | A mainnet price in a contract on Stellar's own networks. So far a contract on a network of our own took it |
 | A contract that refuses everything we tried but the real proof | An audit, and use with real money |
 | One run from the newest ledgers to a contract | A service that does this all day. Somebody has to start each proof |
-| Proofs without a graphics card: 42 minutes for twelve ledgers | Speed. A quarter of an hour of mainnet would take this laptop about two days, by our estimate. The work can be split over many graphics cards, which we have not measured |
+| A quarter of an hour of mainnet, proved in 32 minutes [on one graphics card from 2018](reports/milestone-10.md#with-graphics-cards) | That speed on a laptop. Without a graphics card, twelve testnet ledgers took ours 42 minutes, and a quarter of an hour of mainnet would take it about two days, by our estimate |
 
 Every milestone has a report with its commands, results and open points: [the status of all twelve](reports/milestone-status.md).
 
