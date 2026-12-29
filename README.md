@@ -4,6 +4,8 @@
 
 **Prices on Stellar that come with a proof.** LedgerVM reads ledgers from Stellar's public archive, checks that the validators signed them, and works out the average price of a pair on Stellar's own exchange. All of that runs inside a zkVM, a virtual machine that can prove what a program did. A Soroban contract checks that proof and keeps the price. It trusts no price server, and no key of ours.
 
+**[Try to fake a price in your browser](https://aagneye.github.io/ledgerVM/).** The page takes a real proof of a mainnet price and asks our verifier on Stellar's testnet, live. The proved price is accepted, and any other is refused. It needs no wallet. Its code is one file on the [gh-pages branch](https://github.com/aagneye/ledgerVM/tree/gh-pages).
+
 **For** lending protocols, and any contract that needs a price. One contract keeps the price of one pair. It answers [SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md), Stellar's standard interface for oracles.
 
 **Why now.** In February 2026 a lending pool on Stellar [lost about $10 million](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain): somebody moved the price of a market with almost no trading, and the price oracle passed it on. Here the volume, the length of the average and the ledgers are part of what is proved, and the contract refuses a price from a market that was too quiet, for too short a time, or too uneven. The limit on volume is meant for exactly that case. We have not replayed February's ledgers: the program reads only those of protocol 30. Contracts can check such proofs since Protocol 25 (X-Ray), which came in the same year.
