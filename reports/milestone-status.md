@@ -15,8 +15,8 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 6 | A real proof of the price guest | PARTIAL | `7d0b9eb` to `b8b532d`, then the report | [report](milestone-6.md) |
 | 7 | A second consumer contract, for prices | PASS | `323889c` and `d4360a3`, then the report | [report](milestone-7.md) |
 | 8 | One full run, from ledgers to a contract | PASS | `811c224` to `4a95836`, together with Milestones 7 and 9 | [report](milestone-8.md) |
-| 9 | Security review, fuzzing and attack tests | | | |
-| 10 | Speed, limits and recovery | | | |
+| 9 | Security review, fuzzing and attack tests | PASS | `0b14b07`, `f9d9d3a`, `5bf0821`, `84e4f5e` | [report](milestone-9.md) |
+| 10 | Speed, limits and recovery | PARTIAL | none on code | [report](milestone-10.md) |
 | 11 | Everything tested from scratch, then no more changes | | | |
 | 12 | Licence, documents and submission | | | |
 
@@ -94,3 +94,20 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 - **Security findings:** a review found faults in the scripts, all repaired. None let a wrong proof or price through.
 - **Earlier milestones:** their image IDs and proofs are unchanged.
 - **Next:** Milestone 9 followed.
+
+## Milestone 9
+
+- **Built:** tests with random input for everything that reads data, and [security.md](../docs/security.md), one page on who could attack and what stops them.
+- **Mandatory tests:** 230 passed, 0 failed, 0 skipped, 12 of them random ones. 142 rules broken on purpose over all milestones, each noticed by a test.
+- **Not done:** an audit by somebody outside the project.
+- **Security findings:** none that lets a false price or proof through. What stays open is BN254, the setup key, the validators' keys, and prices that can be held up.
+- **Earlier milestones:** still passing. Image IDs and proofs are unchanged.
+- **Next:** Milestone 10 followed.
+
+## Milestone 10
+
+- **Measured:** up to 63 mainnet ledgers in the guest, two real proofs, the check of a proof, what the contract uses and costs on testnet, and bad files of up to 1 GB.
+- **Blocked:** time and memory of a graphics card. The server costs money and waits for the owner's yes. Nothing later depends on it.
+- **Findings:** the proof is slow, and nothing outside the guest can change that. Nothing was made faster, so nothing changed.
+- **Earlier milestones:** no code changed.
+- **Next:** Milestone 11 followed.

@@ -1,0 +1,155 @@
+# Milestone 10: speed, limits and running it again and again
+
+29 December 2026. Goal from the brief: measure what is there, push it until it breaks, and make something faster only where a number shows that it is slow.
+
+## 1. Verdict: PARTIAL
+
+Everything the brief asks for was measured or tried, except one thing: the time and memory of a graphics card. That needs a server that costs money, and its owner has not allowed it.
+
+## 2. The machine
+
+The Windows laptop of Milestone 6: AMD Ryzen 7 5800H, 16 threads, WSL2 with 7,642 MiB of memory, no GPU used. Every number below was measured on it. Other programs ran at the same time, a large download among them, so an idle laptop would be a little faster. The cycles do not depend on the machine.
+
+## 3. Longer ranges of ledgers
+
+Real mainnet ledgers that all end at ledger 66220094, XLM in Circle's USDC. This is the guest without a proof:
+
+| Ledgers | Input, bytes | Signatures | Trades | Cycles of the program | Cycles with padding | Pieces | Whole run | Memory of RISC Zero's executor |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 415,940 | 14 | 0 | refused, `NoTrades` |  |  | 1.6 s | 52 MiB |
+| 2 | 470,668 | 14 | 0 | refused, `NoTrades` |  |  | 1.7 s | 52 MiB |
+| 4 | 577,376 | 14 | 2 | 21,773,978 | 26,214,400 | 25 | 1.8 s | 57 MiB |
+| 8 | 758,744 | 14 | 3 | 27,545,170 | 32,768,000 | 32 | 2.3 s | 58 MiB |
+| 16 | 1,116,076 | 14 | 7 | 40,191,485 | 49,807,360 | 48 | 3.4 s | 62 MiB |
+| 32 | 1,957,320 | 14 | 23 | 65,447,789 | 78,643,200 | 75 | 5.6 s | 62 MiB |
+| 63 | 3,704,228 | 14 | 206 | 122,287,243 | 149,946,368 | 143 | 7.8 s | 85 MiB |
+
+- The signatures cost the same for every range, because only the last ledger's are checked. The hash chain covers the others.
+- From 4 to 63 ledgers the cycles grow 5.6 times, and the trades 103 times. What costs is the size of the ledgers, not the trades of this pair.
+- We stopped at 63, 5 minutes and 10 seconds of mainnet. The archive keeps 64 ledgers in one file, and the guest needs the one after the last. It has no limit of its own, and a longer range has not been tried.
+- **A pair nobody trades:** USDC in a token of testnet, over the same 63 ledgers. Refused with `NoTrades` after 7.1 s.
+
+## 4. The same run 20 times
+
+Four testnet ledgers. All 20 runs gave the same journal (`083ba95d04af9a08…`), 2,362,090 cycles and 3,145,728 with padding. The guest took 0.23 to 0.27 s.
+
+## 5. Making a proof
+
+Both real proofs, made on this laptop without a graphics card, with `LEDGERVM_SEGMENT_PO2=19`:
+
+| | Milestone 6 | Milestone 8 |
+|---|---|---|
+| Testnet ledgers | 4 | 12 |
+| Trades | 1 | 10 |
+| Cycles of the program | 2,362,090 | 4,598,076 |
+| Cycles with padding | 3,145,728 | 6,291,456 |
+| STARK proof | 1,274 s | 2,414 s |
+| Groth16 proof | 157 s | 132 s |
+| Together | 24 min | 42 min |
+| Most memory, STARK | 5,563 MiB | 5,525 MiB |
+| Most memory, Groth16 | 7,619 MiB | 7,611 MiB |
+
+- Twice the cycles took 1.9 times as long, at about the same memory. The pieces are proved one after another, so a longer range needs more time and not more memory.
+- The Groth16 step costs the same for every range.
+- During part of the second STARK proof, tests ran on the same laptop.
+- No mainnet range has been proved.
+
+GPU time and GPU memory of this guest: **not measured.** The GPU server costs money, and its owner has not allowed it for this.
+
+## 6. Checking a proof
+
+`ledgervm verify`, the optimised build, five times each:
+
+| File | Size | Time | Memory |
+|---|---|---|---|
+| `proof.json`, Groth16 | 2,130 bytes | 0.02 s or less | 4 MB |
+| `stark.json`, STARK | 448,217 bytes | 0.03 to 0.04 s | 5 MB |
+
+## 7. What the contract uses
+
+From the transaction on Stellar's testnet that recorded the price of Milestone 6's proof, [`f50eb6a0…`](https://stellar.expert/explorer/testnet/tx/f50eb6a00fd8e8f25e038881d2924a076b55f4c4b2b4a54980248ed31c47645b). The limits were read from testnet and mainnet on the same day, and are the same on both:
+
+| `submit`, with the real proof | Used | Allowed in one transaction |
+|---|---|---|
+| Instructions | 36,414,093 | 400,000,000 |
+| Memory | 2,819,300 bytes | 41,943,040 bytes |
+| Bytes written | 536 | 132,096 |
+| Bytes of events | 592 | 16,384 |
+
+| What it cost on testnet | XLM |
+|---|---|
+| The first price, in total | 8.8274 |
+| of which rent, to keep the contract and its price for the next 30 days | 8.8257 |
+| of which all the rest, the check of the proof included | 0.0017 |
+| Creating the two contracts, in four transactions | 3.8592 |
+
+- **Rent is what costs, not the proof.** Each accepted price extends the 30 days again. By Stellar's rules that pays only for the time since the last one, so the rent is about the same per month however many prices come in. We have not measured a second price in the same contract.
+- **A network of your own shows far too little.** There the same transaction cost 0.0461 XLM, because rent grows with everything a network stores, and that one was nearly empty.
+- **Mainnet was not measured.** Its settings for rent are the same as testnet's, with one difference: a new contract there has to be paid for 120 days at once.
+
+## 8. Trying to exhaust it
+
+Files offered to the prover in place of ledgers:
+
+| Input | Answer | Time | Memory of the executor |
+|---|---|---|---|
+| Empty | `Truncated` | 0.1 s | 13 MiB |
+| One byte missing | `Evidence(Truncated)` | 0.1 s | 13 MiB |
+| One byte too many | `Evidence(TrailingBytes)` | 0.1 s | 13 MiB |
+| 1 MB of random bytes | `NotAnAsset` | 0.4 s | 22 MiB |
+| A good one and 10 MB of zeros | `Evidence(TrailingBytes)` | 9.6 s | 108 MiB |
+| A good one and 100 MB of zeros | `Evidence(TrailingBytes)` | 71 s | 407 MiB |
+| A good one and 1 GB of zeros | none: we stopped it after 300 s | | 1,507 MiB, and 3.2 GB in the prover itself |
+
+None of them left a proof or an unfinished file behind. A real input for 63 mainnet ledgers has 3.7 MB. The prover has no upper limit for its input: whoever gives it a 1 GB file only slows down their own computer, and nobody can send it one from outside.
+
+**A full disk.** The input was written to a disk with 16 KB of space. The program stopped with `No space left on device`. No file had the name of a finished one, so the next attempt can start. What stays is a part, and its name ends in `.unfinished`.
+
+## 9. What was made faster
+
+**Nothing, so there is no before and after.** The numbers show one bottleneck, the proof itself, and it cannot be made faster from outside the guest:
+
+- The guest's code is fixed by its image ID, and a real proof of it exists. Any change would make that proof belong to an old program. Milestone 5 had already compared two ways to compile it, and kept the faster one.
+- It already uses RISC Zero's circuits for SHA-256 and for the arithmetic of signatures.
+- The other parts take seconds, or less: download, dry run, checking, and the contract.
+
+What would help, for a next version: a graphics card, or proving the pieces on several machines at once.
+
+## 10. Commits
+
+None on code. The measurements ran on `6f2c8de`. After it came scripts, documents, and the proof of Milestone 8 with its test.
+
+## 11. Tests
+
+No code changed, so there is nothing new to test. The full check of `6f2c8de`, the commit that was measured: 230 passed, 0 failed, 0 skipped. Milestone 11 runs it again on the last commit.
+
+| Asked for in the brief | Where | Status |
+|---|---|---|
+| Cycles, input size, signatures, trades, longer ranges, run time of the host | section 3 | PASS |
+| Time to make a proof, and memory of the processor | section 5 | PASS |
+| Time and memory of a graphics card | section 5 | **not measured** |
+| Time to check a proof | section 6 | PASS |
+| What the contract uses | section 7 | PASS |
+| Small and large ranges, many trades, ranges without a trade | section 3 | PASS |
+| Large inputs, bad data, exhausting it, a full disk | section 8 | PASS |
+| The same run again and again | section 4 | PASS |
+| Faster only where a number shows a need, with before and after | section 9 | PASS, nothing changed |
+
+## 12. Limitations
+
+- **It is slow.** In an hour this laptop could prove about a minute and a half of testnet. Four mainnet ledgers, 20 seconds, would take it about three hours. Both are estimates from the two proofs above and the cycles in section 3.
+- One laptop. No GPU, no Mac and no server was measured.
+- The mainnet ledgers are five minutes of one evening, 27 December. Busier ledgers cost more.
+- A full disk at the end of a STARK proof would lose that proof. Only the writing of a file was tried on a full disk, not a whole proof.
+
+## 13. For the four scores
+
+- **Working product.** It was run on up to 63 mainnet ledgers and on bad files of up to 1 GB, and it says what is wrong.
+- **Innovation.** The cost of proving Stellar's own signatures and trades is now known, with real ledgers.
+- **Market fit.** On Stellar it fits easily: 9% of what a transaction may use, and about 9 XLM of rent a month on testnet. The time a proof takes is what holds it back today.
+- **Code quality.** Every number has the command that made it, and the slow parts are named.
+
+## 14. What Milestone 11 needs
+
+1. A new clone, an empty build folder, and every check once more.
+2. The numbers above stay as they are, unless code changes.
