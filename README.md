@@ -1,5 +1,7 @@
 # LedgerVM
 
+[![check](https://github.com/aagneye/ledgerVM/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/aagneye/ledgerVM/actions/workflows/check.yml)
+
 **Prices on Stellar that come with a proof.** LedgerVM reads ledgers from Stellar's public archive, checks that the validators signed them, and works out the average price of a pair on Stellar's own exchange. All of that runs inside a zkVM, a virtual machine that can prove what a program did. A Soroban contract checks that proof and keeps the price. It trusts no price server, and no key of ours.
 
 **For** lending protocols, and any contract that needs a price. One contract keeps the price of one pair. It answers [SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md), Stellar's standard interface for oracles.
@@ -72,18 +74,36 @@ flowchart TD
 
 Every milestone has a report with its commands, results and open points: [the status of all twelve](reports/milestone-status.md).
 
+## Use it in your project
+
+| You want to | Start with |
+|---|---|
+| Read a price in your contract | [`contracts/example_lending`](contracts/example_lending/src/lib.rs), about 100 lines to copy. It needs only SEP-40, and [this page](docs/price-consumer.md#from-your-own-contract) says what to look out for |
+| Have a price contract for your own pair and limits | [Creating one](docs/price-consumer.md#creating-one), and [which limits](docs/price-consumer.md#settings) |
+| Check proof files in a Rust program | [`crates/proof-artifact`](crates/proof-artifact), and the comparison in [`cli/src/prices.rs`](cli/src/prices.rs) |
+| Prove something else about Stellar's ledgers | [`count_transactions.rs`](crates/stellar-archive/examples/count_transactions.rs), and [the steps](docs/architecture.md#adding-another-calculation) |
+
 ## Run the checks
 
-On Ubuntu 24.04, x86_64 (WSL2 works), with about 20 GB of free disk:
+**Without Docker,** on Linux or a Mac. This runs all tests but those of the prover and the guests:
+
+```bash
+cargo test --locked
+(cd contracts && cargo test --locked)
+```
+
+On Windows with Rust's GNU toolchain, set `RUSTFLAGS="-C link-arg=-Wl,--exclude-all-symbols"` for the second one.
+
+**Everything,** on Ubuntu 24.04, x86_64 (WSL2 works), with about 20 GB of free disk:
 
 ```bash
 ./scripts/setup-linux.sh   # once; asks for sudo to install packages
 ./scripts/check.sh
 ```
 
-It builds the guests again in their pinned container, compares their image IDs with the ones in this repository, and runs every test. The first run downloads 1.7 GB. See [docs/guest-build.md](docs/guest-build.md).
+It builds the guests again in their pinned container, compares their image IDs with the ones in this repository, and runs every test. The first run downloads 1.7 GB. See [docs/guest-build.md](docs/guest-build.md). GitHub runs [both](https://github.com/aagneye/ledgerVM/actions/workflows/check.yml) after every change.
 
-A second program works out the same prices without any of this code, and compares the trades with Stellar's public server. It needs only [Node.js](https://nodejs.org):
+A second program works out the same prices without any of this code, and compares the trades with Stellar's public server. It needs only [Node.js](https://nodejs.org). `check.sh` runs it too, and says so if Node.js is missing:
 
 ```bash
 node scripts/check-prices.mjs
@@ -93,14 +113,15 @@ node scripts/check-prices.mjs
 
 | Folder | What it holds |
 |---|---|
-| `contracts` | `price_consumer`, the price contract. `groth16-verifier`, Nethermind's proof checker with RISC Zero 3.2.0's settings. `consumer_twap`, our first contract |
-| `crates` | `stellar-auth` checks ledgers. `sdex-prices` works out prices. `price-journal` is what a proof says. `stellar-archive` reads archive files. `proof-artifact` is the proof file. `ledger-vm-core` has what the first two guests read and write |
-| `methods` | The three programs that run in the zkVM, each with its `IMAGE_ID` |
+| `contracts` | `price_consumer`, the price contract: **start reading here**. `example_lending`, a contract that reads its price. `groth16-verifier`, Nethermind's proof checker with RISC Zero 3.2.0's settings. `consumer_twap`, our first contract, which is [not for prices](contracts/consumer_twap/README.md) |
+| `crates` | `stellar-auth` checks ledgers. `sdex-prices` works out prices. `price-journal` is what a proof says. `stellar-archive` reads archive files. `proof-artifact` is the proof file. `ledger-vm-core` has the journal of the ledger checks |
+| `methods` | The three programs that run in the zkVM, each with its `IMAGE_ID`. `price-guest` is the one in use, and the other two are earlier steps |
 | `host`, `cli` | The prover, and `ledgervm`, which checks proofs and cannot make any |
 | `proofs` | Real proofs |
 | `test-data`, `quorum-sets` | Twenty real ledgers, and the validators that testnet and mainnet rely on |
 | `docs`, `reports` | How it works, and what was checked |
-| `scripts` | Every command above |
+| `scripts` | The commands above. `testnet-demo.sh` and `prove.sh` belong to the first contract and the first guest |
+| `experiments` | The first proof test, from before the first milestone. Some tests still read its result |
 
 ## Licence
 
