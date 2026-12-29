@@ -6,13 +6,13 @@ A proof shows that an approved program ran over the inputs it was given. It does
 
 ## Status (28 December 2026)
 
-Milestone 5 of 12, as [the status file](reports/milestone-status.md) records. Three parts work, but they are not joined yet:
+Milestone 6 of 12, as [the status file](reports/milestone-status.md) records. Three parts work, but they are not joined yet:
 
 - A contract on Stellar's test network accepts a real Groth16 proof of a tiny guest, and refuses fakes. That guest only hashes its input.
 - A second guest checks real ledgers of testnet and mainnet.
-- A third guest makes the same checks, then takes the trades of two assets out of those ledgers and works out their average price over time (TWAP) and by volume (VWAP).
+- A third guest makes the same checks, then takes the trades of two assets out of those ledgers and works out their average price over time (TWAP) and by volume (VWAP). There is [a real proof](proofs/milestone-6) of it, about four ledgers of testnet.
 
-The second and third run in the zkVM, but no proof of them has been made and no contract accepts them. Exchanges that run as contracts (Soroban AMMs) are not included.
+No contract accepts that proof yet. Exchanges that run as contracts (Soroban AMMs) are not included.
 
 | # | Goal | State |
 |---|---|---|
@@ -22,7 +22,7 @@ The second and third run in the zkVM, but no proof of them has been made and no 
 | 3 | Fixed verifier and a small consumer contract on testnet | [done](docs/milestone-3.md); not audited |
 | 4 | Stellar ledger data checked inside the guest | [done](docs/milestone-4.md), as a run without a proof |
 | 5 | Trades taken from that data, with TWAP and VWAP | [done](reports/milestone-5.md), as a run without a proof |
-| 6 | A real proof of the price guest, checked on a second machine | |
+| 6 | A real proof of the price guest, checked by a separate program | [the proof is done](reports/milestone-6.md); a run on a GPU server is not |
 | 7 | A second consumer contract that reads the prices and checks them | |
 | 8 | One full run, from real ledgers to a contract | |
 | 9 | Security review, fuzzing and attack tests | |
@@ -51,10 +51,10 @@ To see it happen with your own copy of the contracts, install [Rust](https://rus
 This needs only [rustup](https://rustup.rs): no Docker, no keys, no account.
 
 ```bash
-cargo run --release -p ledgervm -- verify proofs/milestone-2/proof.json
+cargo run --release -p ledgervm -- verify proofs/milestone-6/testnet-6473657-6473660/proof.json
 ```
 
-It prints `VALID`. Change any digit of the seal or the journal and it prints `REFUSED` with the reason. [docs/proving.md](docs/proving.md) explains the proof file, how to make one, and why this must not protect real money yet.
+It prints `VALID`, and the price that was proved: XLM on testnet, from four ledgers that Stellar's validators signed. Change any digit of the seal or the journal and it prints `REFUSED` with the reason. [docs/proving.md](docs/proving.md) explains the proof file, how to make one, and why this must not protect real money yet.
 
 ## Run the checks
 
@@ -90,12 +90,12 @@ node scripts/check-prices.mjs
 | `crates/stellar-archive` | Reads the files of Stellar's history archives and makes the Stellar guest's input. Not trusted |
 | `crates/proof-artifact` | The proof file's format, and every check it must pass |
 | `cli` | `ledgervm verify`: checks a proof file, and cannot make one |
-| `proofs` | Real proofs, each with the payload it was made from |
+| `proofs` | Real proofs. Those of the tiny guest have the payload they were made from next to them |
 | `methods` | Builds the three guests in the pinned container |
 | `methods/guest` | The tiny guest, with its own workspace and lockfile. `methods/IMAGE_ID` records its ID |
 | `methods/stellar-guest` | The guest that checks ledgers. Its `IMAGE_ID` is next to it |
 | `methods/price-guest` | The guest that works out prices. Its `IMAGE_ID` is next to it |
-| `host` | Runs the guests, proves the tiny one, and tests them |
+| `host` | Runs the guests, proves the tiny one and the price guest, and tests them |
 | `quorum-sets` | The validators that testnet and mainnet rely on |
 | `test-data` | Eight real ledgers, and where they come from |
 | `contracts/consumer_twap` | The Soroban contract that records a result only with a valid proof |

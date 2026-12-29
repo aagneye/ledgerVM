@@ -12,7 +12,7 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 | 3 | Verifier and consumer contract on testnet | PASS | `ac14ef6` to `124993d` | [report](../docs/milestone-3.md), [final security checks](milestone-3-security-checks.md) |
 | 4 | Stellar's ledgers checked inside the guest | PASS | `124993d` to `f805a8e` | [report](../docs/milestone-4.md) |
 | 5 | Trades from those ledgers, with TWAP and VWAP | PASS | `f805a8e` to `428c592`, then documents | [report](milestone-5.md) |
-| 6 | A real proof of the price guest | not finished | | |
+| 6 | A real proof of the price guest | PARTIAL | `7d0b9eb` to `b8b532d`, then the report | [report](milestone-6.md) |
 | 7 | A second consumer contract, for prices | not finished | | |
 | 8 | One full run, from ledgers to a contract | | | |
 | 9 | Security review, fuzzing and attack tests | | | |
@@ -65,4 +65,14 @@ The test numbers are the ones of that time: later milestones run all earlier tes
 - **Blocked:** none. **Not checked:** a build on a second computer.
 - **Security findings:** one tiny trade can set the TWAP of a quiet moment, and the price can be older than its end time suggests. The contract of Milestone 7 has to guard against both.
 - **Earlier milestones:** still passing. Their image IDs, proofs and the deployed contract's code are unchanged.
-- **Next:** Milestone 6 may start.
+- **Next:** Milestone 6 followed.
+
+## Milestone 6
+
+- **Built:** a prover that works in two steps and can be interrupted, both proofs of four testnet ledgers in `proofs/milestone-6`, and `ledgervm verify` for both kinds.
+- **Mandatory tests:** 230 passed, 0 failed, 0 skipped, in one full check together with the code of Milestones 7 to 9.
+- **Blocked:** the run on the Azure server and its GPU numbers. It costs money and waits for the owner's yes. Nothing later depends on it: the laptop made the proof.
+- **Not checked:** the proof on a Mac.
+- **Security findings:** a review of the new code found five faults, all repaired and tested. None made a false proof pass.
+- **Earlier milestones:** still passing. Their image IDs and proofs are unchanged.
+- **Next:** Milestone 7 may start.
