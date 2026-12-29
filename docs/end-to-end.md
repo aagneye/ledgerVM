@@ -21,9 +21,9 @@ history archive ──1──> ledgers ──2──> stark.json ──> proof.j
 This uses testnet's newest ledgers. Nothing is sent to a public network: the contract goes to a Stellar network on your own computer.
 
 ```bash
-usdc=USDC:GCZC3VUBR5SJSBTC5LNOBCL6YXEHORPVN3NWYT4MSBTJJ25VYM2X66YU   # a test token with some trades
+usdc=USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5   # Circle's test USDC, traded every minute or so
 
-./scripts/fetch-ledgers.sh testnet latest 4 run/ledgers
+./scripts/fetch-ledgers.sh testnet latest 12 run/ledgers
 # It prints which ledgers it got. Use them here:
 LEDGERVM_SEGMENT_PO2=19 ./scripts/prove-prices.sh testnet run/ledgers <first> <last> native $usdc run
 
@@ -32,7 +32,7 @@ stellar network health --network local
 ./scripts/price-on-stellar.sh local testnet native $usdc run/proof.json
 ```
 
-To skip the proof, use a finished one: `proofs/milestone-6/testnet-6473657-6473660/proof.json`.
+To skip the proof, run `./scripts/demo.sh local`. It uses a finished one. Without `local`, it does the same on Stellar's testnet.
 
 If nobody traded the pair in those ledgers, step 2 stops before proving with `NoTrades`. Take more ledgers, or others.
 
