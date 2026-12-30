@@ -4,7 +4,7 @@
 
 **Prices on Stellar that come with a proof.** LedgerVM reads ledgers from Stellar's public archive, checks that the validators signed them, and works out the average price of a pair on Stellar's own exchange. All of that runs inside a zkVM, a virtual machine that can prove what a program did. A Soroban contract checks that proof and keeps the price. It trusts no price server, and no key of ours.
 
-**[Try to fake a price in your browser](https://aagneye.github.io/ledgerVM/).** The page takes a real proof of a mainnet price and asks our verifier on Stellar's testnet, live. The proved price is accepted, and any other is refused. It needs no wallet. Its code is one file on the [gh-pages branch](https://github.com/aagneye/ledgerVM/tree/gh-pages).
+**[Try to fake a price in your browser](https://ledgervm.vercel.app/).** The page takes a real proof of a mainnet price and asks our verifier on Stellar's testnet, live. The proved price is accepted, and any other is refused. It needs no wallet. Its code is one file on the [gh-pages branch](https://github.com/aagneye/ledgerVM/tree/gh-pages), and [GitHub Pages](https://aagneye.github.io/ledgerVM/) has a second copy.
 
 **For** lending protocols, and any contract that needs a price. One contract keeps the price of one pair. It answers [SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md), Stellar's standard interface for oracles.
 
