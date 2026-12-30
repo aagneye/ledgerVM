@@ -4,132 +4,347 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LedgerVM: try to fake this price</title>
-<link rel="icon" href="data:,">
-<meta name="description" content="A price of XLM that comes with a proof. Change it, and Stellar's testnet refuses it, live in your browser.">
+<meta name="description" content="A price of XLM that comes with a proof. Turn any digit, and a contract on Stellar's test network refuses it, live in your browser.">
+<meta property="og:title" content="Try to fake this price">
+<meta property="og:description" content="A price on Stellar that proves itself. Turn any digit, and a contract on Stellar refuses it, live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ledgervm.vercel.app/">
+<meta property="og:image" content="https://ledgervm.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0a0a'/%3E%3Cpath fill='%234fd08a' d='M10.57 3h3.5l-1.14 2h-3.5zM1.94 6h3.5l1.14 2h-3.5zM8.86 6h3.5l-1.14 2h-3.5zM3.65 9h7l-1.14 2H4.79zM5.36 12h3.58L7.8 14H6.5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#161615);--ink:light-dark(#111,#f3f3f0);--soft:light-dark(#5c5c58,#aaa9a3);--plane:light-dark(#e6e6e2,#262624);--yes:#ffe600}
+:root{--black:#0a0a0a;--coal:#1a1a1a;--line:#333;--mute:#b4b4b4;--grey:#555;--pale:#f3f3f3;--leaf:#4fd08a;--moss:#0f6b41;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
-.in{max-width:1160px;margin:auto}
-h1,h2{font-weight:600;line-height:1.08;margin:0 0 .5em;text-wrap:balance}
-h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(24px,2.6vw,32px)}
-p{max-width:66ch;margin:.5em 0}
-a{color:inherit;text-underline-offset:3px}
-small,.soft{color:var(--soft);font-size:15px}
-.try{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:32px}
-.ask{background:var(--plane);padding:clamp(20px,3vw,40px)}
-.say{background:#111;color:#fff;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:center}
-.say.yes{background:var(--yes);color:#111}
-.say b{font-size:clamp(34px,4.6vw,56px);line-height:1.05;font-weight:600}
-.say p{margin:.7em 0 0}.say code{font-size:14px;opacity:.8;overflow-wrap:anywhere}
-label{display:block;font-size:19px}
-.price{display:flex;align-items:baseline;gap:.35em;flex-wrap:wrap;margin:.1em 0 .4em}
-.price span{font-size:24px}
-input{font:600 clamp(26px,4.3vw,52px)/1.2 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;border-bottom:3px solid currentColor;padding:4px 0;width:min(100%,10.2em);border-radius:0}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-button{font:500 16px/1.2 inherit;font-family:inherit;min-height:46px;padding:10px 18px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
-button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:3px solid #2f6bff;outline-offset:3px}
-.plane{background:var(--plane)}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px 32px;margin:24px 0}
-dt{color:var(--soft);font-size:15px}dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 40px;margin:24px 0}
-ol b{display:block;font-size:20px}
-ul{padding-left:1.1em}li{margin:.3em 0}
-@media(max-width:760px){.try{grid-template-columns:minmax(0,1fr)}.say{position:sticky;bottom:0;min-height:150px;padding-block:18px}.say b{font-size:30px}.say p{margin:.3em 0 0}}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;color-scheme:light;background:#fff;color:var(--black);font:400 17px/1.55 Outfit,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto}
+.band{padding:clamp(56px,7vw,104px) max(4vw,16px)}
+h1,h2,h3{font-weight:600;line-height:1.06;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(38px,5vw,64px)}h2{font-size:clamp(30px,3.8vw,48px)}h3{font-size:22px;letter-spacing:0;line-height:1.2}
+p{margin:0;max-width:64ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+code{font-family:var(--mono);font-size:.86em}
+button{font:500 16px/1.2 Outfit,"Segoe UI",system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+.dark{background:var(--black);color:#fff}
+.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:var(--grey)}.dark .lead{color:var(--mute)}
+
+/* Top bar */
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e4e4e4;padding:0 max(4vw,16px)}
+header .in{display:flex;align-items:center;gap:28px;height:68px}
+header svg{height:34px;width:auto;display:block;flex:none}
+nav{display:flex;gap:26px;margin-left:auto}nav a{text-decoration:none;font-weight:500}nav a:hover{color:var(--moss)}
+.pulse{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--grey);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pulse i{width:9px;height:9px;border-radius:50%;background:#999;flex:none}
+.pulse.on i{background:#1fa463;animation:beat 1s ease-out}.pulse.on.b i{animation-name:beat2}
+@keyframes beat{from{box-shadow:0 0 0 0 #1fa46399}to{box-shadow:0 0 0 12px #1fa46300}}
+@keyframes beat2{from{box-shadow:0 0 0 0 #1fa46399}to{box-shadow:0 0 0 12px #1fa46300}}
+.git{background:var(--black);color:#fff;text-decoration:none;font-weight:500;padding:11px 18px;border-radius:999px;white-space:nowrap}.git:hover{background:var(--moss)}
+
+/* The first screen */
+.top{padding:clamp(28px,3.4vw,48px) max(4vw,16px) clamp(56px,7vw,104px)}
+.title{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 56px;align-items:end;margin-bottom:clamp(22px,2.6vw,36px)}
+.lab{background:var(--black);color:#fff;border-radius:24px;padding:clamp(18px,2.4vw,34px);display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(20px,2.4vw,34px)}
+.lock{grid-column:1/-1}
+.lockhead{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;font-size:18px}
+.lockhead span:last-child{color:var(--mute)}.lockhead b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.wheels{display:flex;align-items:center;gap:clamp(3px,.45vw,7px);margin:12px 0 18px;font-weight:600;font-size:clamp(30px,4.5vw,62px);line-height:1}
+.wheel{flex:1 1 0;height:max(1.95em,80px);padding:0;border:0;border-radius:10px;background:var(--coal);font:inherit;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;transition:background .2s,color .2s}
+.wheel:hover{background:#2b2b2b}
+.wheel::before,.wheel::after{content:"";position:absolute;z-index:1;left:50%;width:8px;height:8px;border:solid currentColor;border-width:2px 0 0 2px;opacity:.45;transition:opacity .15s}
+.wheel::before{top:11px;transform:translateX(-50%) rotate(45deg)}.wheel::after{bottom:11px;transform:translateX(-50%) rotate(225deg)}
+.wheel:hover::before,.wheel:hover::after{opacity:1}
+.wheel span{position:absolute;inset:0;transition:transform .55s cubic-bezier(.2,.9,.25,1)}
+.wheel em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal}
+.wheel.off{background:#fff;color:#000}
+.point{flex:none;align-self:flex-end;padding-bottom:.42em}
+.unit{flex:none;font-size:clamp(18px,1.8vw,26px);font-weight:500;margin-left:10px;color:var(--mute)}
+.brk{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row button{min-height:46px;padding:10px 18px;border-radius:999px;border:1.5px solid #5a5a5a;background:none;transition:background .15s,color .15s,border-color .15s}
+.row button:hover{background:#fff;color:#000;border-color:#fff}
+.row .home{background:var(--leaf);border-color:var(--leaf);color:#000}.row .home:hover{background:#7be3aa;border-color:#7be3aa}
+
+/* Why it fits, or not */
+.prints{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px clamp(12px,1.8vw,26px);align-items:center;background:var(--coal);border-radius:16px;padding:clamp(16px,1.8vw,24px)}
+.prints p{font-size:16px;color:var(--mute);line-height:1.35}
+.prints p b{display:block;color:#fff;font-weight:600;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;aspect-ratio:1;width:100%;max-width:250px}
+.grid i{background:#26352d;border-radius:1px;transition:background .35s}
+.grid .y{background:var(--leaf)}.grid .n{background:#4a4a4a}.grid .n.y{background:#fff}
+.sign{min-width:1.1em;font-size:clamp(34px,4vw,58px);font-weight:600;line-height:1;text-align:center}
+.told{grid-column:1/-1}.told p{max-width:none}
+.seal{font-family:var(--mono);font-size:14px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}.seal mark{background:#fff;color:#000;padding:1px 4px;border-radius:3px}
+
+/* The answer */
+.say{border-radius:16px;padding:clamp(18px,2vw,28px);background:var(--coal);display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:320px;transition:background .25s,color .25s}
+.say svg{width:clamp(76px,9vw,128px);height:auto;overflow:visible;display:block}
+.say path{fill:#4a4a4a;transition:transform .55s cubic-bezier(.2,1.1,.3,1),fill .25s;transition-delay:calc(var(--i)*35ms)}
+.say.wait path{animation:step 1s infinite;animation-delay:calc(var(--i)*90ms)}
+@keyframes step{0%,60%,100%{fill:#4a4a4a}30%{fill:#fff}}
+.say.yes{background:var(--leaf);color:#000}.say.yes path{fill:#000}
+.say.no{background:#fff;color:#000}.say.no path{fill:#000;transform:translate(var(--x),var(--y)) rotate(var(--r));transform-box:fill-box;transform-origin:center}
+.say b{display:block;font-size:clamp(40px,4.6vw,64px);line-height:1;font-weight:600;letter-spacing:-.02em}
+.say p{margin-top:10px;line-height:1.4}.say code{display:block;margin-top:12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.fine{margin-top:18px;font-size:16px;color:var(--grey);max-width:92ch}
+
+/* The trades */
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 56px;align-items:end;margin-bottom:clamp(24px,3vw,44px)}
+#trades{border-top:1px solid #e4e4e4}
+.plot{position:relative}.plot svg{display:block;width:100%;height:clamp(300px,34vw,440px);touch-action:pan-y;font:500 15px Outfit,"Segoe UI",sans-serif}
+.tip{position:absolute;pointer-events:none;background:#000;color:#fff;border-radius:10px;padding:9px 13px;font-size:15px;line-height:1.4;white-space:nowrap;transform:translate(-50%,calc(-100% - 14px))}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:center;background:var(--pale);border-radius:20px;padding:clamp(18px,2.4vw,32px);margin-top:28px}
+.sum small{display:block;font-size:16px;color:var(--grey)}
+.sum strong{font-weight:600;font-size:clamp(22px,2.9vw,40px);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sum .eq{background:var(--leaf);border-radius:999px;padding:12px 22px;font-weight:600;font-size:18px;white-space:nowrap}
+.sum p{grid-column:1/-1;color:var(--grey);font-size:16px;max-width:88ch}
+
+/* The loss */
+.loss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:start}
+.loss .big{font-size:clamp(64px,9.2vw,136px);font-weight:600;line-height:.9;letter-spacing:-.045em;display:block;margin-bottom:22px;white-space:nowrap}
+.rules{list-style:none;margin:22px 0 0;padding:0}
+.rules li{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 20px;padding:15px 0;border-top:1px solid var(--line);font-size:19px}
+.rules code{color:var(--leaf);font-size:15px}
+.loss .lead+.lead{margin-top:14px}
+
+/* How it works */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.steps svg{display:block;width:100%;height:auto;background:var(--pale);border-radius:18px;margin-bottom:18px}
+.steps p{color:var(--grey);margin-top:8px}
+.go{animation:slide 3.2s cubic-bezier(.6,0,.3,1) infinite}@keyframes slide{0%{transform:translateX(-46px);opacity:0}25%,75%{transform:none;opacity:1}100%{transform:translateX(46px);opacity:0}}
+
+/* On Stellar, and in your code */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.card{border-radius:22px;padding:clamp(20px,2.4vw,34px);display:flex;flex-direction:column}
+.card.live{background:var(--pale)}
+.card h3{margin-bottom:6px}
+.card p{font-size:16px;color:var(--grey)}.dark.card p{color:var(--mute)}
+.card .num{font-size:clamp(26px,3.3vw,44px);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.015em;line-height:1.15;margin:20px 0 4px;overflow-wrap:anywhere}
+dl{margin:20px 0;display:grid}dl div{display:flex;justify-content:space-between;gap:4px 20px;flex-wrap:wrap;padding:11px 0;border-top:1px solid #dcdcdc}
+dt{color:var(--grey)}dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.card .foot{margin-top:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.tabs button{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid #5a5a5a;background:none}
+.tabs [aria-selected=true]{background:#fff;color:#000;border-color:#fff}
+pre{margin:16px 0;padding:20px;background:var(--coal);border-radius:14px;overflow-x:auto;font:400 14.5px/1.65 var(--mono);flex:1;tab-size:4}
+pre u{text-decoration:none;color:var(--leaf)}
+.ends{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}.copy{min-height:44px;padding:10px 20px;border:0;border-radius:999px;background:var(--leaf);color:#000}
+
+/* Limits and the end */
+.limits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 34px;margin-top:clamp(24px,3vw,40px)}
+.limits div{border-top:3px solid #000;padding-top:16px}.limits p{margin-top:8px;color:var(--grey)}
+footer{padding:clamp(48px,6vw,84px) max(4vw,16px) 40px}
+footer .in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:36px 48px}
+footer svg{height:52px;width:auto;margin:0 0 16px -6px;display:block}
+footer ul{list-style:none;margin:0;padding:0}footer li{padding:7px 0}footer h3{font-size:17px;color:var(--mute);font-weight:500;margin-bottom:8px}
+footer p{color:var(--mute)}
+
+@media(max-width:1020px){
+ .lab{grid-template-columns:minmax(0,1fr)}.say{order:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px 24px}.prints{order:2}
+ .steps,.limits{grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav{display:none}.pulse{margin-left:auto}
+}
+@media(max-width:820px){
+ .title,.head,.loss,.two,footer .in{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+ header .in{gap:12px;height:60px}header svg{height:28px}.pulse span{display:none}.git{padding:11px 14px;font-size:15px;line-height:22px}
+ .lab{border-radius:18px;margin-inline:-6px}
+ .wheels{flex-wrap:wrap;gap:5px;font-size:34px;margin:10px 0 14px}.wheel{flex:1 1 calc((100% - 52px)/8);height:77px;border-radius:8px}.wheel::before,.wheel::after{width:7px;height:7px}.wheel::before{top:9px}.wheel::after{bottom:9px}
+ .grid{gap:1px}.prints{align-items:end}.sign{align-self:center}
+ .brk{display:block;flex-basis:100%;height:0}.wheels .late{flex-basis:calc((100% - 90px)/7)}
+ .unit{margin-left:4px;font-size:17px}
+ .row{gap:8px}.row button{min-height:44px;padding:9px 14px;font-size:15px}
+ .say{padding:16px;gap:16px}.say svg{width:64px}.say b{font-size:36px}.say p{margin-top:6px;font-size:16px}.say code{margin-top:8px}
+ .steps,.limits{grid-template-columns:minmax(0,1fr)}
+ .sum{grid-template-columns:minmax(0,1fr)}.sum .eq{justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header><div class="in">
+  <a href="#top" aria-label="LedgerVM, to the top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30.67 726.76 179.67" role="img" aria-label="LedgerVM"><path fill="currentColor" d="M0 0H16V84H56V100H0Z"/><path fill="currentColor" transform="translate(65 0)" d="M71.4 70.56A36 36 0 1 0 62.75 88.09L50.86 77.38A20 20 0 0 1 17.11 70.56ZM17.11 57.44A20 20 0 0 1 54.89 57.44Z"/><path fill="currentColor" transform="translate(148 0)" d="M0 64A36 36 0 1 1 72 64A36 36 0 1 1 0 64ZM16 64A20 20 0 1 0 56 64A20 20 0 1 0 16 64ZM56 0H72V100H56Z"/><path fill="currentColor" transform="translate(234 0)" d="M0 64A36 36 0 1 1 72 64A36 36 0 1 1 0 64ZM16 64A20 20 0 1 0 56 64A20 20 0 1 0 16 64ZM56 28H72V93A36 36 0 0 1 4.21 109.9L18.34 102.39A20 20 0 0 0 56 93Z"/><path fill="currentColor" transform="translate(319 0)" d="M71.4 70.56A36 36 0 1 0 62.75 88.09L50.86 77.38A20 20 0 0 1 17.11 70.56ZM17.11 57.44A20 20 0 0 1 54.89 57.44Z"/><path fill="currentColor" transform="translate(404 0)" d="M0 28H16V100H0ZM0 64A36 36 0 0 1 50.64 31.11L44.13 45.73A20 20 0 0 0 16 64Z"/><path fill="#0f6b41" transform="translate(463.64 0)" d="M93.12 -10.67L120.12 -10.67L112.14 3.33L85.14 3.33ZM82.1 8.67L109.1 8.67L101.12 22.67L74.12 22.67ZM0 28L27 28L34.98 42L7.98 42ZM71.08 28L98.08 28L90.1 42L63.1 42ZM11.02 47.33L38.02 47.33L46 61.33L19 61.33ZM60.06 47.33L87.06 47.33L79.08 61.33L52.08 61.33ZM22.04 66.67L76.04 66.67L68.06 80.67L30.02 80.67ZM33.06 86L65.02 86L57.04 100L41.04 100Z"/><path fill="currentColor" transform="translate(586.76 0)" d="M0 100L0 0L16.8 0L50 58L83.2 0L100 0L100 100L84 100L84 31L56.72 86L43.28 86L16 31L16 100Z"/></svg></a>
+  <nav aria-label="On this page"><a href="#trades">The trades</a><a href="#why">Why</a><a href="#how">How it works</a><a href="#build">Use it</a></nav>
+  <div class="pulse" id="pulse" title="The newest ledger of Stellar's test network"><i></i><span>Stellar testnet, ledger</span> <b id="ledger">…</b></div>
+  <a class="git" href="https://github.com/aagneye/ledgerVM">GitHub</a>
+</div></header>
+
 <main>
-<section class="band"><div class="in">
-  <h1>Try to fake this price</h1>
-  <p>A lending app on Stellar has to know what XLM is worth. If somebody feeds it a false price, they can empty it. LedgerVM gives the price together with a mathematical proof that it comes from Stellar's own trades. <b>Change the price below, and Stellar refuses it.</b></p>
-  <form class="try" id="form">
-    <div class="ask">
-      <label for="price">On average, one XLM was worth</label>
-      <div class="price"><input id="price" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="24"><span>USDC</span></div>
-      <p class="soft" id="about"></p>
+<section class="top" id="top"><div class="in">
+  <div class="title">
+    <h1>Try to fake this price</h1>
+    <p class="lead">This is what XLM really traded for on Stellar, and it comes with a proof. Turn any digit. A contract on Stellar's test network checks it, and refuses every fake.</p>
+  </div>
+  <div class="lab">
+    <div class="lock">
+      <div class="lockhead"><span id="lockname">On average, 1 XLM was worth</span><span id="score" aria-live="off">Turn a digit up or down to begin</span></div>
+      <div class="wheels" id="wheels" role="group" aria-labelledby="lockname"></div>
       <div class="row">
-        <button class="main" id="ask">Ask Stellar</button>
-        <button type="button" id="real">The proved price</button>
         <button type="button" id="ten">Ten times more</button>
-        <button type="button" id="last">Change the last digit</button>
+        <button type="button" id="last">Only the last digit</button>
+        <button type="button" id="any">Random price</button>
         <button type="button" id="break">Damage the proof</button>
+        <button type="button" id="real" class="home">Back to the real price</button>
       </div>
     </div>
-    <div class="say" id="say" role="status" aria-live="polite"><b id="word">Asking Stellar</b><p id="why"></p><p><code id="raw"></code></p></div>
-  </form>
-  <p><small>Each press asks the proof checker on Stellar's test network, straight from your browser. It is a trial run: no wallet, no money, and nothing is written. The price is from Stellar's main network, and the proof is a real one.</small></p>
+    <div class="prints">
+      <p><b>Your price</b>as a fingerprint</p><span></span><p><b>The proof</b>was made for this one</p>
+      <div class="grid" id="mine" role="img" aria-label="Fingerprint of your price"></div>
+      <div class="sign" id="sign" aria-hidden="true">=</div>
+      <div class="grid" id="its" role="img" aria-label="Fingerprint in the proof"></div>
+      <div class="told"><p id="told"></p><div class="seal" id="seal"></div></div>
+    </div>
+    <div class="say wait" id="say" role="status" aria-live="polite">
+      <svg viewBox="0 -11 121 112" aria-hidden="true" id="tick"></svg>
+      <div><b id="word">Asking</b><p id="reason">Stellar is checking the proof.</p><code id="raw"></code></div>
+    </div>
+  </div>
+  <p class="fine">Every answer comes straight from Stellar's test network to your browser. It is a trial run: no wallet, no money, and nothing is written. The price is from Stellar's main network, and the proof is a real one.</p>
 </div></section>
 
-<section class="band plane"><div class="in">
-  <h2>A contract already keeps such a price</h2>
-  <p id="heldNote">Reading it from Stellar's test network.</p>
-  <dl id="held"></dl>
-  <p><small>This one is a price of test money, from twelve ledgers of the test network, so the number itself means nothing. The contract took it only after checking its proof. It has no admin, and nobody can change its limits. They are loose here, so that this page keeps working: a price may be up to ten years old. A real app would allow about an hour.</small></p>
+<section class="band" id="trades"><div class="in">
+  <div class="head">
+    <h2>69 real trades became one number</h2>
+    <p class="lead">Each circle is a trade of XLM for USDC on Stellar's own exchange, on 29 December 2026. A bigger circle is a bigger trade. Point at one to see it.</p>
+  </div>
+  <div class="plot" id="plot"><svg id="chart" role="img" aria-label="69 trades between 0.1118 and 0.1121 USDC over 15 minutes and 25 seconds"></svg><div class="tip" id="tip" hidden></div></div>
+  <div class="sum">
+    <div><small>Your browser just added them up</small><strong id="added"></strong></div>
+    <span class="eq" id="same"></span>
+    <div><small>The proof says</small><strong id="says"></strong></div>
+    <p>This is the average by volume. The price you tried to fake is the average by time. The circles come from Stellar's public list of trades. The proof does not use that list: it was made from the signed ledgers.</p>
+  </div>
 </div></section>
 
-<section class="band"><div class="in">
-  <h2>No price company to trust</h2>
-  <ol>
-    <li><b>Stellar's validators signed it</b>A program reads real ledgers and checks the validators' signatures. You trust those validators, as every app on Stellar does.</li>
-    <li><b>The program is proved</b>It works out the average inside a zkVM, which proves that exactly this program ran.</li>
-    <li><b>The contract checks</b>It refuses a wrong proof. It also refuses a price that is older, or from a quieter market, than its limits allow.</li>
+<section class="band dark" id="why"><div class="in loss">
+  <div>
+    <strong class="big">$10 million</strong>
+    <p class="lead">That is about what a lending pool on Stellar <a href="https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain">lost on 22 February 2026</a>. Somebody moved the price in a market with almost no trading, and the price oracle passed it on.</p>
+    <p class="lead">Lending apps have to believe the price they are given. With LedgerVM they can check it.</p>
+  </div>
+  <div>
+    <h3>Our price contract says no when</h3>
+    <ul class="rules">
+      <li>the proof does not fit <code>InvalidProof</code></li>
+      <li>too little was traded <code>VolumeTooSmall</code></li>
+      <li>the price is too old <code>TooOld</code></li>
+      <li>it covers too short a time <code>TooShort</code></li>
+      <li>its two averages disagree <code>TooFarApart</code></li>
+      <li>other validators signed <code>WrongQuorumSet</code></li>
+    </ul>
+    <p class="lead" style="font-size:16px;margin-top:18px">The limit on trading is meant for a case like February's. We have not replayed those ledgers.</p>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="in">
+  <div class="head"><h2>From Stellar's ledgers to a price you can check</h2><p class="lead">No price company is in between, and no key of ours. Anyone can make the next proof.</p></div>
+  <ol class="steps">
+    <li><svg viewBox="0 0 280 180" aria-hidden="true"><g fill="#0a0a0a"><path d="M52 36h132l-9 18H43zM52 66h132l-9 18H43zM52 96h132l-9 18H43zM52 126h132l-9 18H43z"/></g><g fill="none" stroke="#1fa463" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M206 45l8 8 15-16M206 75l8 8 15-16M206 105l8 8 15-16M206 135l8 8 15-16"/></g></svg>
+      <h3>Validators sign ledgers</h3><p>Stellar's validators sign every ledger. You trust them, as every app on Stellar does.</p></li>
+    <li><svg viewBox="0 0 280 180" aria-hidden="true"><rect x="84" y="30" width="112" height="120" rx="14" fill="#0a0a0a"/><g class="go"><path d="M112 62h56l-7 14h-56zM112 84h56l-7 14h-56zM112 106h56l-7 14h-56z" fill="#4fd08a"/></g><path d="M22 90h44M52 78l14 12-14 12M214 90h44M244 78l14 12-14 12" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>A program checks them</h3><p>It checks the signatures and the results, then works out the average. It runs in a zkVM, a virtual computer that can prove what it did.</p></li>
+    <li><svg viewBox="0 0 280 180" aria-hidden="true"><g fill="#0a0a0a"><path d="M34 40h84l-5 10H29zM34 56h84l-5 10H29zM34 72h84l-5 10H29zM34 88h84l-5 10H29zM34 104h84l-5 10H29zM34 120h84l-5 10H29z"/></g><path d="M134 86h36M158 75l13 11-13 11" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="190" y="59" width="56" height="56" rx="12" fill="#4fd08a"/><path d="M205 88l10 10 18-21" fill="none" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Outfit,Segoe UI,sans-serif" font-weight="600" font-size="17" fill="#0a0a0a" text-anchor="middle"><text x="73" y="158">200 ledgers</text><text x="218" y="158">260 bytes</text></g></svg>
+      <h3>Out comes a small proof</h3><p>200 ledgers become a proof of 260 bytes. This one took 32 minutes on one graphics card.</p></li>
+    <li><svg viewBox="0 0 280 180" aria-hidden="true"><path d="M150 24v50M150 106v50" stroke="#0a0a0a" stroke-width="16" stroke-linecap="round"/><rect x="196" y="66" width="48" height="48" rx="11" fill="#4fd08a"/><path d="M209 91l8 8 15-17" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round"><rect x="48" y="24" width="44" height="44" rx="10"/><path d="M61 37l18 18M79 37L61 55"/><rect x="48" y="112" width="44" height="44" rx="10"/><path d="M61 125l18 18M79 125l-18 18"/></g><path d="M52 90h120" stroke="#1fa463" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/></svg>
+      <h3>A contract lets it in</h3><p>It checks the proof on Stellar and keeps the price for other contracts. Fakes stay outside.</p></li>
   </ol>
-  <p><b>What this page does not show:</b> making a new proof. This one took 32 minutes on a graphics card, on 29 December 2026.</p>
-  <p><b>What a proof cannot show:</b> that the market was fair. The trades are real, but somebody with enough money can still move a real price.</p>
-  <p><b>Not for real money yet.</b> Nobody outside the project has audited it. <a href="https://github.com/aagneye/ledgerVM/blob/main/docs/security.md">Every open risk</a></p>
-  <ul>
-    <li><a href="https://github.com/aagneye/ledgerVM">The code, and how to run it yourself</a></li>
-    <li><a href="https://stellar.expert/explorer/testnet/contract/CACIYXDY3GE5LRLNF3YF2BUCZLNSU2H3XE4PMZCEKVJLAZFKZ6LOP6GU">The proof checker this page asks</a></li>
-    <li><a href="https://stellar.expert/explorer/testnet/contract/CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE">The contract that keeps the price</a></li>
-  </ul>
+</div></section>
+
+<section class="band" id="build" style="padding-top:0"><div class="in two">
+  <div class="card live">
+    <h3>A contract already keeps such a price</h3>
+    <p id="heldNote">Reading it from Stellar's test network.</p>
+    <div class="num" id="heldPrice">…</div>
+    <p>USDC for one XLM, by time</p>
+    <dl id="held"></dl>
+    <p class="foot">This is test money, so the number itself means nothing. The contract took it only after checking its proof. It has no admin, and nobody can change its limits. They are loose, so that this page keeps working: a price may be up to ten years old. A real app would allow about an hour.</p>
+  </div>
+  <div class="card dark">
+    <h3>Use it in your own contract</h3>
+    <p>It answers SEP-40, Stellar's standard interface for price oracles.</p>
+    <div class="tabs" role="tablist" aria-label="Code"></div>
+    <pre id="code" role="tabpanel" tabindex="0"></pre>
+    <div class="ends"><button type="button" class="copy" id="copy">Copy</button><a href="https://github.com/aagneye/ledgerVM/blob/main/contracts/example_lending/src/lib.rs">A whole lending example</a></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--pale)"><div class="in">
+  <h2>What it can't do yet</h2>
+  <div class="limits">
+    <div><h3>Protect real money</h3><p>Nobody outside the project has audited it. <a href="https://github.com/aagneye/ledgerVM/blob/main/docs/security.md">Every open risk is listed</a>.</p></div>
+    <div><h3>Show a fair market</h3><p>The trades are real, but somebody with enough money can still move a real price.</p></div>
+    <div><h3>Run by itself</h3><p>Somebody has to start each proof. There is no service that does it.</p></div>
+    <div><h3>See every exchange</h3><p>It reads Stellar's own exchange, not those that run as contracts.</p></div>
+  </div>
 </div></section>
 </main>
+
+<footer class="dark"><div class="in">
+  <div><svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30.67 726.76 179.67" role="img" aria-label="LedgerVM"><path fill="currentColor" d="M0 0H16V84H56V100H0Z"/><path fill="currentColor" transform="translate(65 0)" d="M71.4 70.56A36 36 0 1 0 62.75 88.09L50.86 77.38A20 20 0 0 1 17.11 70.56ZM17.11 57.44A20 20 0 0 1 54.89 57.44Z"/><path fill="currentColor" transform="translate(148 0)" d="M0 64A36 36 0 1 1 72 64A36 36 0 1 1 0 64ZM16 64A20 20 0 1 0 56 64A20 20 0 1 0 16 64ZM56 0H72V100H56Z"/><path fill="currentColor" transform="translate(234 0)" d="M0 64A36 36 0 1 1 72 64A36 36 0 1 1 0 64ZM16 64A20 20 0 1 0 56 64A20 20 0 1 0 16 64ZM56 28H72V93A36 36 0 0 1 4.21 109.9L18.34 102.39A20 20 0 0 0 56 93Z"/><path fill="currentColor" transform="translate(319 0)" d="M71.4 70.56A36 36 0 1 0 62.75 88.09L50.86 77.38A20 20 0 0 1 17.11 70.56ZM17.11 57.44A20 20 0 0 1 54.89 57.44Z"/><path fill="currentColor" transform="translate(404 0)" d="M0 28H16V100H0ZM0 64A36 36 0 0 1 50.64 31.11L44.13 45.73A20 20 0 0 0 16 64Z"/><path fill="#4fd08a" transform="translate(463.64 0)" d="M93.12 -10.67L120.12 -10.67L112.14 3.33L85.14 3.33ZM82.1 8.67L109.1 8.67L101.12 22.67L74.12 22.67ZM0 28L27 28L34.98 42L7.98 42ZM71.08 28L98.08 28L90.1 42L63.1 42ZM11.02 47.33L38.02 47.33L46 61.33L19 61.33ZM60.06 47.33L87.06 47.33L79.08 61.33L52.08 61.33ZM22.04 66.67L76.04 66.67L68.06 80.67L30.02 80.67ZM33.06 86L65.02 86L57.04 100L41.04 100Z"/><path fill="currentColor" transform="translate(586.76 0)" d="M0 100L0 0L16.8 0L50 58L83.2 0L100 0L100 100L84 100L84 31L56.72 86L43.28 86L16 31L16 100Z"/></svg><p>A price on Stellar that proves itself. Built for Stellar Hacks: Full Orbit, December 2026.</p></div>
+  <div><h3>The project</h3><ul>
+    <li><a href="https://github.com/aagneye/ledgerVM">Code on GitHub</a></li>
+    <li><a href="https://github.com/aagneye/ledgerVM#how-to-run">Run it yourself</a></li>
+    <li><a href="https://github.com/aagneye/ledgerVM/blob/main/docs/architecture.md">Architecture</a></li></ul></div>
+  <div><h3>On Stellar's testnet</h3><ul>
+    <li><a href="https://stellar.expert/explorer/testnet/contract/CACIYXDY3GE5LRLNF3YF2BUCZLNSU2H3XE4PMZCEKVJLAZFKZ6LOP6GU">The proof checker this page asks</a></li>
+    <li><a href="https://stellar.expert/explorer/testnet/contract/CA2OE3AHOD3H5OYHA7Z7HMWNT74UFEUBJKWJV2SIWBDKY62LQPLREQLE">The contract that keeps the price</a></li>
+    <li><a href="https://stellar.expert/explorer/testnet/tx/950797e5241f3e5be4d0e3d5d3abab9a27f02e4e19d763811b32c505aeff4b5d">The proof it accepted</a></li></ul></div>
+</div></footer>
+
 <script type="module">
-// The proof from proofs/milestone-10/pubnet-66246071-66246270, and two unsigned calls that the
-// Stellar CLI built. In "verify" the seal, and the SHA-256 of the journal, are swapped in below.
+// "seal" and "journal" are the proof in proofs/milestone-10/pubnet-66246071-66246270. "verify"
+// and "freshPrice" are unsigned calls that the Stellar CLI built. In "verify" the seal, and the
+// SHA-256 of the journal, are swapped in below. "trades" are from Stellar's public trade list:
+// seconds since the first ledger with a trade, XLM and USDC, both in units of 10^-7.
 const DATA = {
-  "seal": "2f34b762161b8da7a86b07c743a0cad0483956d3be8d6c714a6c6324a202ae88e6dd87872a20c197eaac5e4f6dc0688108558917f23be52b102113d6d495031146636ec813670073de5f64cc54471795ad75ba3802fd49c6b94f2ffbb6d8f5c6736fcb1a1056c8279558fce774493044de504394cf94fb14c3bd676eaa0e195878439e821a200a1a30a83a84fa4866430c3e1f7e904db62c1bffc4e2376580756e00b0dd0b8627b81022a56c568de3a454580f2b4a79e5282da9ec0e8cb977a22a06e2082e3642b24290ac331205da656d129543896707cad2a454e57c4e52cf3724541a0e89ae3211a3f276339cac3abf800370ae38013d49a928e550e1a5a19d281dc0",
-  "journal": "000000027ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979040355b75766e6799d1ef69ce03f114530a06d922dd64b5e885da907a453841d5f93f6da065dfc53828a8c2625cfb574ed10c632b056073b6fc775abb3c5264603f2d5b703f2d67e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015553444300000000000000003b9911380efe988ba0a8900eb1cfe44f366f7dbe946bed077240f7f624df15c5000001a2c0429c4d000001a2c050b9bc00000045000000000000000000000002f08c3d2e000000000000000000000000543ec84b000000000000000000000a2e2366ab44000000000000000000000a2e765418900000000e",
-  "verify": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQABeowAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAEEjFx42YnVxW0u8F0GgsrbKmj7uTj2ZERVUrBkqs+W5wAAAAZ2ZXJpZnkAAAAAAAMAAAANAAABBC80t2IWG42nqGsHx0OgytBIOVbTvo1scUpsYySiAq6I5t2HhyogwZfqrF5PbcBogQhViRfyO+UrECET1tSVAxFGY27IE2cAc95fZMxURxeVrXW6OAL9Sca5Ty/7ttj1xnNvyxoQVsgnlVj853RJMETeUEOUz5T7FMO9Z26qDhlYeEOeghogChowqDqE+khmQww+H36QTbYsG//E4jdlgHVuALDdC4YnuBAipWxWjeOkVFgPK0p55SgtqewOjLl3oioG4gguNkKyQpCsMxIF2mVtEpVDiWcHytKkVOV8TlLPNyRUGg6JrjIRo/J2M5ysOr+AA3CuOAE9Sako5VDhpaGdKB3AAAAADQAAACDnDFvKI+Vx4YoTjyucO1DSGvRi7EmXgsz4LY5BJj0N3AAAAA0AAAAgnO6XpL6nrQT6Pbuvhp+GaMjQjFUBiO8xLEew9uri13sAAAAAAAAAAAAAAAA=",
-  "freshPrice": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQABeowAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAE04mwHcPZ+uwcH8/OyzZ/5QpKBSqya6kiwRqx7S4PXEgAAAAtmcmVzaF9wcmljZQAAAAAAAAAAAAAAAAAAAAAA"
+  seal: "2f34b762161b8da7a86b07c743a0cad0483956d3be8d6c714a6c6324a202ae88e6dd87872a20c197eaac5e4f6dc0688108558917f23be52b102113d6d495031146636ec813670073de5f64cc54471795ad75ba3802fd49c6b94f2ffbb6d8f5c6736fcb1a1056c8279558fce774493044de504394cf94fb14c3bd676eaa0e195878439e821a200a1a30a83a84fa4866430c3e1f7e904db62c1bffc4e2376580756e00b0dd0b8627b81022a56c568de3a454580f2b4a79e5282da9ec0e8cb977a22a06e2082e3642b24290ac331205da656d129543896707cad2a454e57c4e52cf3724541a0e89ae3211a3f276339cac3abf800370ae38013d49a928e550e1a5a19d281dc0",
+  journal: "000000027ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979040355b75766e6799d1ef69ce03f114530a06d922dd64b5e885da907a453841d5f93f6da065dfc53828a8c2625cfb574ed10c632b056073b6fc775abb3c5264603f2d5b703f2d67e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015553444300000000000000003b9911380efe988ba0a8900eb1cfe44f366f7dbe946bed077240f7f624df15c5000001a2c0429c4d000001a2c050b9bc00000045000000000000000000000002f08c3d2e000000000000000000000000543ec84b000000000000000000000a2e2366ab44000000000000000000000a2e765418900000000e",
+  verify: "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQABeowAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAEEjFx42YnVxW0u8F0GgsrbKmj7uTj2ZERVUrBkqs+W5wAAAAZ2ZXJpZnkAAAAAAAMAAAANAAABBC80t2IWG42nqGsHx0OgytBIOVbTvo1scUpsYySiAq6I5t2HhyogwZfqrF5PbcBogQhViRfyO+UrECET1tSVAxFGY27IE2cAc95fZMxURxeVrXW6OAL9Sca5Ty/7ttj1xnNvyxoQVsgnlVj853RJMETeUEOUz5T7FMO9Z26qDhlYeEOeghogChowqDqE+khmQww+H36QTbYsG//E4jdlgHVuALDdC4YnuBAipWxWjeOkVFgPK0p55SgtqewOjLl3oioG4gguNkKyQpCsMxIF2mVtEpVDiWcHytKkVOV8TlLPNyRUGg6JrjIRo/J2M5ysOr+AA3CuOAE9Sako5VDhpaGdKB3AAAAADQAAACDnDFvKI+Vx4YoTjyucO1DSGvRi7EmXgsz4LY5BJj0N3AAAAA0AAAAgnO6XpL6nrQT6Pbuvhp+GaMjQjFUBiO8xLEew9uri13sAAAAAAAAAAAAAAAA=",
+  freshPrice: "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQABeowAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAE04mwHcPZ+uwcH8/OyzZ/5QpKBSqya6kiwRqx7S4PXEgAAAAtmcmVzaF9wcmljZQAAAAAAAAAAAAAAAAAAAAAA",
+  trades: [[0,10885,1218],[55,19880000,2225406],[55,120000,13433],[80,150000,16810],[90,19593,2195],[100,160000,17903],[100,512175,57311],[155,51123,5727],[165,45783,5123],[170,95090998,10640502],[205,72194898,8078472],[205,96374131,10781114],[205,96382954,10782102],[205,72186075,8075253],[215,24188058,2705850],[215,1740517824,194596973],[290,1432524,160204],[295,190087,21258],[335,1308469,146381],[335,7435567,831831],[340,1000000,111912],[345,96373941,10792224],[345,254377009,28502258],[345,825025,92348],[350,130864,14648],[350,33663,3768],[360,33541,3752],[380,11686,1308],[385,111753,12509],[400,8355,936],[460,194928,21821],[470,254369659,28494076],[470,117413,13163],[470,60212,6751],[485,300000,33586],[525,19422566,2175949],[530,49700000,5563164],[530,300000,33580],[575,16710,1872],[590,21268,2383],[590,2887,323],[625,10505,1175],[650,8375673,937609],[810,502512,56211],[820,29809871,3337710],[820,758544,84852],[820,53450520,5984673],[840,52950306,5932007],[845,120144143,13458768],[860,200000000,22391280],[860,404721808,45299945],[870,444756,49788],[870,297409,33293],[870,357321,40000],[870,721762,80797],[875,517238,57902],[875,213445,23894],[880,248757,27844],[890,1260854,141229],[890,120136711,13458745],[890,39719,4452],[905,37599,4209],[905,45338799,5083082],[910,120200047,13458768],[910,8408974181,941541232],[910,42859152,4798880],[925,3564,399],[925,104469881,11711875],[925,3149433,352635]]
 };
 const RPC = "https://soroban-testnet.stellar.org";
 const SEAL_AT = 136, DIGEST_AT = 444; // bytes in DATA.verify
-const TWAP_AT = 256; // bytes in the journal, which docs and crates/price-journal describe
+const TWAP_AT = 256, VWAP_AT = 272; // bytes in the journal, see crates/price-journal
+const DECIMALS = 14;
 const $ = (id) => document.getElementById(id);
+
+// --- Bytes and numbers ---
 
 const fromHex = (hex) => Uint8Array.from(hex.match(/../g), (byte) => parseInt(byte, 16));
 const fromBase64 = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
 const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+const toHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
 
 /** A whole number out of big-endian bytes. */
 const number = (bytes, at, length) =>
   bytes.slice(at, at + length).reduce((sum, byte) => (sum << 8n) | BigInt(byte), 0n);
 
-const decimal = (value, decimals) => {
-  const digits = value.toString().padStart(decimals + 1, "0");
-  return `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
+const decimal = (value) => {
+  const digits = value.toString().padStart(DECIMALS + 1, "0");
+  return `${digits.slice(0, -DECIMALS)}.${digits.slice(-DECIMALS)}`;
 };
 
-/** "0.5" as a whole number of 10^-14, or null if it is not such a price. */
-const parse = (text) => {
-  const parts = /^\s*(\d{1,12})(?:[.,](\d{0,14}))?\s*$/.exec(text);
-  return parts && BigInt(parts[1] + (parts[2] ?? "").padEnd(14, "0"));
+const element = (tag, text, name) => {
+  const made = document.createElement(tag);
+  if (text !== undefined) made.textContent = text;
+  if (name) made.className = name;
+  return made;
 };
 
-const when = (ms) =>
-  new Date(Number(ms)).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }) + " UTC";
+// --- Stellar's test network ---
 
-/** Runs a call on Stellar's test network without sending it. */
-async function simulate(transaction) {
+async function rpc(method, params) {
   const answer = await fetch(RPC, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "simulateTransaction", params: { transaction } }),
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     signal: AbortSignal.timeout(15000),
   });
   const { result } = await answer.json();
@@ -137,53 +352,250 @@ async function simulate(transaction) {
   return result;
 }
 
+/** Runs a call without sending it. */
+const simulate = (transaction) => rpc("simulateTransaction", { transaction });
+
+function showLedger(sequence) {
+  $("ledger").textContent = Number(sequence).toLocaleString("en-US");
+  $("pulse").classList.add("on");
+  $("pulse").classList.toggle("b"); // Starts the animation again.
+}
+
+let newest = 0;
+async function follow() {
+  try {
+    if (!document.hidden) {
+      const { sequence } = await rpc("getLatestLedger");
+      if (sequence > newest) showLedger((newest = sequence));
+    }
+  } catch {
+    $("pulse").classList.remove("on");
+  }
+  setTimeout(follow, 3000);
+}
+
+// --- The lock ---
+
 const seal = fromHex(DATA.seal);
 const journal = fromHex(DATA.journal);
 const proved = number(journal, TWAP_AT, 16);
-let damaged = false;
+const digitsOf = (price) => Array.from(price.toString().padStart(DECIMALS + 1, "0"), Number);
+const right = digitsOf(proved);
 
-/** Asks the proof checker whether this proof shows this price. */
-async function check(price, damage) {
+let digits = Array(DECIMALS + 1).fill(0);
+let damaged = false;
+let turn = 0; // Counts the changes, so that a late answer to an older one is dropped.
+let timer;
+const tried = { fakes: 0, through: 0 };
+
+const wheels = right.map((_, place) => {
+  const wheel = element("button", undefined, "wheel");
+  wheel.type = "button";
+  wheel.setAttribute("role", "spinbutton");
+  wheel.setAttribute("aria-valuemin", 0);
+  wheel.setAttribute("aria-valuemax", 9);
+  wheel.setAttribute("aria-label", place === 0 ? "Whole number" : `Decimal ${place}`);
+  if (place > 7) wheel.classList.add("late");
+  const strip = element("span");
+  for (let digit = 0; digit <= 9; digit++) {
+    const face = element("em", digit);
+    face.style.transform = `translateY(${digit * 100}%)`;
+    strip.append(face);
+  }
+  wheel.append(strip);
+  const set = (digit) => change(digits.with(place, (digit + 10) % 10));
+  wheel.onclick = (event) => {
+    const box = wheel.getBoundingClientRect();
+    const up = event.detail === 0 || event.clientY < box.top + box.height / 2;
+    set(digits[place] + (up ? 1 : -1));
+  };
+  wheel.onkeydown = (event) => {
+    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (step) set(digits[place] + step);
+    else if (/^\d$/.test(event.key)) set(Number(event.key)), wheels[place + 1]?.focus();
+    else if (move) wheels[place + move]?.focus();
+    else return;
+    event.preventDefault();
+  };
+  return wheel;
+});
+$("wheels").append(
+  wheels[0], element("span", ".", "point"), ...wheels.slice(1, 8), element("span", undefined, "brk"),
+  ...wheels.slice(8), element("span", "USDC", "unit"),
+);
+
+const bits = (bytes) => Array.from(bytes, (byte) => byte.toString(2).padStart(8, "0")).join("");
+for (const id of ["mine", "its"]) $(id).append(...Array.from({ length: 256 }, () => element("i")));
+const target = bits(await sha256(journal));
+[...$("its").children].forEach((cell, at) => cell.classList.toggle("y", target[at] === "1"));
+
+/** The journal with this price in it. */
+function claimOf(price) {
   const claim = journal.slice();
   for (let at = 15, rest = price; at >= 0; at--, rest >>= 8n) claim[TWAP_AT + at] = Number(rest & 255n);
-  const call = fromBase64(DATA.verify);
+  return claim;
+}
+
+/** Turns the lock to these digits, shows the fingerprint, and asks Stellar a moment later. */
+async function change(to, damage = false, wait = 550) {
+  digits = to;
+  damaged = damage;
+  const mine = ++turn;
+  wheels.forEach((wheel, place) => {
+    wheel.firstChild.style.transform = `translateY(${-digits[place] * 100}%)`;
+    wheel.setAttribute("aria-valuenow", digits[place]);
+    wheel.classList.toggle("off", digits[place] !== right[place]);
+  });
+  show("wait", "Asking", "Stellar is checking the proof.", "");
+  clearTimeout(timer);
+
+  const price = BigInt(digits.join(""));
+  const digest = await sha256(claimOf(price));
+  if (mine !== turn) return;
+  const now = bits(digest);
+  let different = 0;
+  [...$("mine").children].forEach((cell, at) => {
+    const differs = now[at] !== target[at];
+    different += differs;
+    cell.className = (now[at] === "1" ? "y" : "") + (differs ? " n" : "");
+  });
+  $("sign").textContent = different ? "≠" : "=";
+  $("told").textContent = different
+    ? `${different} of 256 squares are different. The proof fits only its own pattern.`
+    : damaged ? "The patterns match, but the proof itself has a changed digit."
+    : "All 256 squares are the same. Turn one digit, and about half of them flip.";
   const proof = seal.slice();
-  if (damage) proof[proof.length - 1] ^= 1;
+  if (damaged) proof[proof.length - 1] ^= 1;
+  const hex = toHex(proof);
+  $("seal").replaceChildren(
+    `The proof, ${proof.length} bytes: ${hex.slice(0, 14)}…${hex.slice(-14, -1)}`,
+    damaged ? element("mark", hex.at(-1)) : hex.at(-1),
+  );
+  timer = setTimeout(() => ask(mine, proof, digest, price !== proved || damaged), wait);
+}
+
+async function ask(mine, proof, digest, fake) {
+  const call = fromBase64(DATA.verify);
   call.set(proof, SEAL_AT);
-  call.set(new Uint8Array(await crypto.subtle.digest("SHA-256", claim)), DIGEST_AT);
-  return simulate(toBase64(call));
-}
-
-function show(word, why, raw, accepted) {
-  $("word").textContent = word;
-  $("why").textContent = why;
-  $("raw").textContent = raw;
-  $("say").classList.toggle("yes", accepted);
-}
-
-async function ask() {
-  const price = parse($("price").value);
-  if (price === null) return show("Not a price", "Write a number with up to 14 decimals, such as 0.5.", "", false);
-  const buttons = document.querySelectorAll("button");
-  buttons.forEach((button) => (button.disabled = true));
-  show("Asking Stellar", "", "", false);
+  call.set(digest, DIGEST_AT);
+  const began = performance.now();
+  let result, refusal;
   try {
-    const result = await check(price, damaged);
-    const refusal = /Error\((Contract|Crypto), #?\w+\)/.exec(result.error ?? "");
-    const ledger = `Stellar's testnet, ledger ${result.latestLedger}`;
-    if (refusal) {
-      const why = damaged ? "One digit of the proof was changed, so it proves nothing." : "The proof is about another price. Nobody can make it fit this one.";
-      show("Refused", why, `${refusal[0]} from ${ledger}`, false);
-    } else if (!result.error && result.results?.length === 1) {
-      show("Accepted", "The proof fits this price.", `No error from ${ledger}`, true);
-    } else throw new Error("unexpected answer");
+    result = await simulate(toBase64(call));
+    refusal = /Error\((Contract|Crypto), #?\w+\)/.exec(result.error ?? "")?.[0];
+    if (!refusal && (result.error || result.results?.length !== 1)) throw new Error("unexpected answer");
   } catch {
     // Never shown as a refusal: nobody has checked anything.
-    show("No answer", "Stellar's test network did not answer, so nothing was checked. Try again in a moment.", "", false);
-  } finally {
-    buttons.forEach((button) => (button.disabled = false));
+    if (mine === turn) show("quiet", "No answer", "Stellar's test network did not answer, so nothing was checked. Try again in a moment.", "");
+    return;
   }
+  if (mine !== turn) return;
+  if (fake) {
+    tried.fakes++;
+    if (!refusal) tried.through++;
+    $("score").replaceChildren("Your fakes that got through: ", element("b", `${tried.through} of ${tried.fakes}`));
+  }
+  const place = `Stellar testnet, ledger ${result.latestLedger}, in ${Math.round(performance.now() - began)} ms`;
+  if (refusal) {
+    const why = damaged ? "One digit of the proof was changed, so it proves nothing." : "The proof is about another price. It cannot fit this one.";
+    show("no", "Refused", why, `${refusal}\n${place}`);
+  } else show("yes", "Accepted", "The proof fits this price.", `No error\n${place}`);
 }
+
+// The tick of the logo, row by row. A refusal pushes the rows apart.
+const ROWS = [
+  "M93.12-10.67h27l-7.98 14h-27z", "M82.1 8.67h27l-7.98 14h-27z", "M71.08 28h27l-7.98 14h-27z", "M0 28h27l7.98 14h-27z",
+  "M60.06 47.33h27l-7.98 14h-27z", "M11.02 47.33h27l7.98 14h-27z", "M22.04 66.67h54l-7.98 14H30.02z", "M33.06 86h31.96l-7.98 14h-16z",
+];
+const PUSH = [[14, -8, 24], [26, 6, -14], [-20, -4, 18], [-10, 8, -22], [30, 10, 12], [-14, 14, 16], [18, 10, -10], [-24, 16, 20]];
+$("tick").innerHTML = ROWS.map((d, i) =>
+  `<path d="${d}" style="--i:${7 - i};--x:${PUSH[i][0]}px;--y:${PUSH[i][1]}px;--r:${PUSH[i][2]}deg"/>`).join("");
+
+function show(state, word, why, raw) {
+  $("say").className = `say ${state}`;
+  $("word").textContent = word;
+  $("reason").textContent = why;
+  $("raw").replaceChildren(...raw.split("\n").flatMap((line) => [line, element("br")]));
+}
+
+$("real").onclick = () => change(right);
+$("ten").onclick = () => change(digitsOf(proved * 10n));
+$("last").onclick = () => change(digitsOf(proved + 1n));
+$("break").onclick = () => change(right, true);
+$("any").onclick = () => change([0, ...Array.from({ length: DECIMALS }, () => Math.floor(Math.random() * 10))]);
+
+// --- The trades ---
+
+const trades = DATA.trades.map(([at, xlm, usdc]) => ({ at, xlm, usdc, price: usdc / xlm }));
+const total = (side) => trades.reduce((sum, trade) => sum + BigInt(trade[side]), 0n);
+const added = (total("usdc") * 10n ** BigInt(DECIMALS)) / total("xlm");
+const byVolume = number(journal, VWAP_AT, 16);
+$("added").textContent = decimal(added);
+$("says").textContent = decimal(byVolume);
+$("same").textContent = added === byVolume ? "Exactly the same" : "Not the same";
+
+const LONG = Number(number(journal, 212, 8) - number(journal, 204, 8)) / 1000;
+const LOW = 0.11176, HIGH = 0.11216;
+let dots = [];
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+function draw() {
+  const svg = $("chart"), wide = svg.clientWidth, high = svg.clientHeight;
+  if (!wide) return;
+  const roomy = wide > 760;
+  const box = { left: 58, right: wide - (roomy ? 176 : 14), top: 12, bottom: high - 34 };
+  const x = (at) => box.left + 8 + (at / LONG) * (box.right - box.left - 16);
+  const y = (price) => box.bottom - ((price - LOW) / (HIGH - LOW)) * (box.bottom - box.top);
+  const scale = roomy ? 1.25 : 0.85;
+  dots = trades.map((trade) => ({ ...trade, x: x(trade.at), y: y(trade.price), r: 3.5 + Math.sqrt(trade.xlm / 1e7) * scale }));
+  const biggest = dots.reduce((a, b) => (b.xlm > a.xlm ? b : a));
+  const line = (price, name, below, style) => {
+    const at = y(price);
+    const text = roomy
+      ? `<text x="${box.right + 14}" y="${at + (below ? 18 : -6)}" fill="${style.ink}" font-weight="600">${name}</text>`
+      : `<text x="${box.left + 8}" y="${at + (below ? 19 : -8)}" fill="${style.ink}" font-weight="600" stroke="#fff" stroke-width="5" paint-order="stroke">${name}</text>`;
+    return `<path d="M${box.left} ${at}H${box.right + (roomy ? 8 : 0)}" stroke="${style.ink}" stroke-width="${style.width}" ${style.dash ?? ""}/>${text}`;
+  };
+  const grid = [0.1118, 0.1119, 0.112, 0.1121].map((price) =>
+    `<path d="M${box.left} ${y(price)}H${box.right}" stroke="#e2e2e2"/><text x="0" y="${y(price) + 5}" fill="#555">${price.toFixed(4)}</text>`).join("");
+  const minutes = (roomy ? [0, 3, 6, 9, 12, 15] : [0, 5, 10, 15]).map((m) =>
+    `<text x="${x(m * 60)}" y="${high - 8}" fill="#555" text-anchor="${m ? "middle" : "start"}">${m ? `${m} min` : "Start"}</text>`).join("");
+  svg.setAttribute("viewBox", `0 0 ${wide} ${high}`);
+  svg.innerHTML = grid + minutes +
+    [...dots].sort((a, b) => b.r - a.r).map((dot) =>
+      `<circle cx="${dot.x}" cy="${dot.y}" r="${dot.r}" fill="${dot.xlm === biggest.xlm ? "#4fd08a" : "#0a0a0a"}" fill-opacity="${dot.xlm === biggest.xlm ? 1 : 0.82}" stroke="#fff" stroke-width="1.5"/>`).join("") +
+    line(Number(byVolume) / 1e14, "Average by volume", false, { ink: "#0f6b41", width: 3 }) +
+    line(Number(proved) / 1e14, "Average by time", true, { ink: "#0a0a0a", width: 2, dash: 'stroke-dasharray="2 6"' }) +
+    `<path d="M${biggest.x} ${biggest.y + biggest.r + 3}V${y(0.11183)}" stroke="#0a0a0a" stroke-width="1.5"/>` +
+    `<text x="${box.right}" y="${y(0.11183) + 18}" text-anchor="end" fill="#0a0a0a" stroke="#fff" stroke-width="6" paint-order="stroke">${roomy ? "This one trade is two thirds" : "Two thirds"} of the volume</text>` +
+    `<circle id="ring" r="0" fill="none" stroke="#1fa463" stroke-width="3"/>`;
+}
+new ResizeObserver(draw).observe($("chart"));
+
+function point(event) {
+  const frame = $("chart").getBoundingClientRect();
+  const [px, py] = [event.clientX - frame.left, event.clientY - frame.top];
+  const gap = (dot) => Math.max(0, Math.hypot(dot.x - px, dot.y - py) - dot.r);
+  const near = dots.reduce((a, b) => (gap(b) < gap(a) ? b : a), dots[0]);
+  const ring = $("ring"), tip = $("tip");
+  if (!near || gap(near) > 40) return (tip.hidden = true), ring?.setAttribute("r", 0);
+  ring.setAttribute("cx", near.x);
+  ring.setAttribute("cy", near.y);
+  ring.setAttribute("r", near.r + 4);
+  tip.replaceChildren(
+    element("b", `${(near.xlm / 1e7).toLocaleString("en-US", { maximumFractionDigits: 7 })} XLM`), element("br"),
+    `at ${near.price.toFixed(7)} USDC, ${clock(near.at)} after the start`,
+  );
+  tip.hidden = false;
+  const half = tip.offsetWidth / 2;
+  tip.style.left = `${Math.min(Math.max(near.x, half), frame.width - half)}px`;
+  tip.style.top = `${near.y - near.r}px`;
+}
+$("chart").onpointermove = $("chart").onpointerdown = point;
+$("chart").onpointerleave = () => (($("tip").hidden = true), $("ring")?.setAttribute("r", 0));
+
+// --- The price a contract keeps ---
 
 /** Reads the values this contract gives: a map from names to numbers and bytes. */
 function readMap(bytes) {
@@ -209,44 +621,74 @@ async function held() {
   try {
     const result = await simulate(DATA.freshPrice);
     const price = readMap(fromBase64(result.results[0].xdr));
+    $("heldPrice").textContent = decimal(price.twap);
+    const began = new Date(Number(price.start_ms)).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
     const lines = [
-      ["One XLM, by time", `${decimal(price.twap, 14)} USDC`],
-      ["One XLM, by volume", `${decimal(price.vwap, 14)} USDC`],
+      ["By volume", decimal(price.vwap)],
       ["Trades", `${price.trade_count}`],
       ["Ledgers", `${price.start_ledger} to ${price.end_ledger}`],
-      ["The average began", when(price.start_ms)],
+      ["The average began", `${began} UTC`],
     ];
     $("held").replaceChildren(...lines.map(([name, text]) => {
-      const pair = document.createElement("div");
-      const [term, detail] = ["dt", "dd"].map((tag) => document.createElement(tag));
-      term.textContent = name;
-      detail.textContent = text;
-      pair.append(term, detail);
+      const pair = element("div");
+      pair.append(element("dt", name), element("dd", text));
       return pair;
     }));
     $("heldNote").textContent = `Read from Stellar's test network just now, at ledger ${result.latestLedger}.`;
   } catch {
+    $("heldPrice").textContent = "No answer";
     $("heldNote").textContent = "Stellar's test network did not answer. Reload the page to try again.";
   }
 }
 
-const start = number(journal, 204, 8), end = number(journal, 212, 8);
-const seconds = Number(end - start) / 1000;
-$("about").textContent = `Stellar's main network, ledgers ${number(journal, 100, 4)} to ${number(journal, 104, 4)}: ` +
-  `${number(journal, 220, 4)} trades in ${Math.floor(seconds / 60)} minutes and ${Math.round(seconds % 60)} seconds, from ${when(start)}.`;
+// --- Code to copy ---
 
-const offer = (price, damage = false) => {
-  $("price").value = decimal(price, 14);
-  damaged = damage;
-  ask();
+const CODE = {
+  "Read the price": `let oracle = PriceFeedClient::new(&env, &oracle);
+
+// Nothing once the price is too old.
+let last = oracle.lastprice(&Asset::Stellar(xlm));
+
+// USDC for one XLM, with 14 decimals.
+let price = last.ok_or(Error::NoPrice)?.price;
+
+// Lend up to half of what the XLM is worth.
+let value = xlm_amount * price / 10i128.pow(14);
+let limit = value / 2;`,
+  "Run the demo": `# Needs Rust and the Stellar CLI 30.1.0
+git clone https://github.com/aagneye/ledgerVM
+cd ledgerVM
+./scripts/demo.sh`,
+  "Check this proof": `# Needs only Rust. Run it inside the repository.
+cargo run --release --locked -p ledgervm -- verify \\
+  proofs/milestone-10/pubnet-66246071-66246270/proof.json`,
 };
-$("real").onclick = () => offer(proved);
-$("ten").onclick = () => offer(proved * 10n);
-$("last").onclick = () => offer(proved + 1n);
-$("break").onclick = () => offer(proved, true);
-$("price").oninput = () => (damaged = false);
-$("form").onsubmit = (event) => (event.preventDefault(), ask());
-offer(proved);
+const tabs = Object.keys(CODE).map((name) => {
+  const tab = element("button", name);
+  tab.type = "button";
+  tab.setAttribute("role", "tab");
+  tab.onclick = () => pick(name);
+  return tab;
+});
+document.querySelector(".tabs").append(...tabs);
+function pick(name) {
+  tabs.forEach((tab) => tab.setAttribute("aria-selected", tab.textContent === name));
+  $("code").replaceChildren(...CODE[name].split("\n").flatMap((line) =>
+    [/^\s*(\/\/|#)/.test(line) ? element("u", line) : line, "\n"]));
+  $("copy").textContent = "Copy";
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(CODE[name]);
+      $("copy").textContent = "Copied";
+    } catch {
+      $("copy").textContent = "Select the text to copy it";
+    }
+  };
+}
+
+pick("Read the price");
+change(right, false, 900);
+follow();
 held();
 </script>
 </body>
