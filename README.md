@@ -8,6 +8,8 @@
 
 **For** lending protocols, and any contract that needs a price. One contract keeps the price of one pair. It answers [SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md), Stellar's standard interface for oracles.
 
+**Already in use.** [LedgerLend](https://ledgerlend.vercel.app), a lending app on Stellar testnet, values collateral with a price proven by LedgerVM.
+
 **Why now.** In February 2026 a lending pool on Stellar [lost about $10 million](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain): somebody moved the price of a market with almost no trading, and the price oracle passed it on. Here the volume, the length of the average and the ledgers are part of what is proved, and the contract refuses a price from a market that was too quiet, for too short a time, or too uneven. The limit on volume is meant for exactly that case. We have not replayed February's ledgers: the program reads only those of protocol 30. Contracts can check such proofs since Protocol 25 (X-Ray), which came in the same year.
 
 > **Do not protect real money with this yet.** Nobody outside the project has audited it. The Ethereum Foundation says that the curve behind these proofs, BN254, should be treated as insecure, and the setup key of RISC Zero 3.2.0 is reported to come from one contributor. The STARK proof depends on neither and is saved too, but no contract can check it. [docs/security.md](docs/security.md) lists every open risk.
